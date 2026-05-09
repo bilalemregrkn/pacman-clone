@@ -40,7 +40,10 @@ namespace CMP.Scripts
             BufferInput();
 
             if (_isMoving)
+            {
+                TryReverseDirection();
                 AdvanceMovement();
+            }
             else
                 TryStartMovement();
         }
@@ -50,6 +53,22 @@ namespace CMP.Scripts
             var input = _inputManager.ConsumeInput();
             if (input != Direction.None)
                 _bufferedDirection = input;
+        }
+
+        private void TryReverseDirection()
+        {
+            if (_bufferedDirection == Direction.None) return;
+            if (_bufferedDirection != _currentDirection.Reverse()) return;
+
+            _currentDirection = _bufferedDirection;
+            _bufferedDirection = Direction.None;
+
+            // Swap endpoints and mirror the timer so the sprite doesn't jump
+            (_moveFrom, _moveTo) = (_moveTo, _moveFrom);
+            _moveTimer = GameSettings.PacmanMovementDuration - _moveTimer;
+            _gridPosition = Vector2Int.RoundToInt(_moveTo);
+
+            transform.rotation = _currentDirection.ToQuaternion();
         }
 
         private void TryStartMovement()
@@ -96,6 +115,7 @@ namespace CMP.Scripts
             {
                 _isMoving = false;
                 SignalBus.Instance.Fire(new PacmanMovedSignal(_gridPosition));
+                TryStartMovement();
             }
         }
     }
