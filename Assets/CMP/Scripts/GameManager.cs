@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using App;
 using CMP.Scripts.Helper;
 using UnityEngine;
 
@@ -18,11 +19,20 @@ namespace CMP.Scripts
         private GameMode _gameMode = GameMode.Scatter;
         private readonly List<Ghost> _ghosts = new();
 
+        private void Awake()
+        {
+            var gridData = AssetDatabase.Instance.GridData;
+            _inputManager = Instantiate(AssetDatabase.Instance.InputManagerPrefab);
+
+            ServiceLocator.Register<InputManager>(_inputManager);
+            ServiceLocator.Register<GridData>(gridData);
+        }
+
         private void Start()
         {
             var gridData = AssetDatabase.Instance.GridData;
             _pacman = Instantiate(AssetDatabase.Instance.PacmanPrefab);
-            _inputManager = Instantiate(AssetDatabase.Instance.InputManagerPrefab);
+
             CreateBackground(gridData);
             AdjustCamera(gridData);
         }

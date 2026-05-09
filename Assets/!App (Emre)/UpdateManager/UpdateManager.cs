@@ -8,6 +8,11 @@ namespace App
         private readonly List<IUpdatable> _updatables = new();
         private readonly List<IUpdatable> _pendingRemove = new();
 
+        private void Awake()
+        {
+            ServiceLocator.Register<UpdateManager>(this);
+        }
+
         public void Register(IUpdatable updatable) => _updatables.Add(updatable);
 
         public void Unregister(IUpdatable updatable) => _pendingRemove.Add(updatable);

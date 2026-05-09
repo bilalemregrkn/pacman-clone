@@ -116,6 +116,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4400281737324402527}
   - component: {fileID: 3276770451796783426}
+  - component: {fileID: 6419279672485036908}
   m_Layer: 0
   m_Name: Pacman
   m_TagString: Untagged
@@ -152,3 +153,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Animator: {fileID: 8553525815565296724}
+--- !u!114 &6419279672485036908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8612209853364153633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79122fab1c17a485183228def9ae590b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 

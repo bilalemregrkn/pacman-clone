@@ -1,3 +1,4 @@
 {
-	"name": "CMP"
+	"name": "CMP",
+	"references":[ "GUID:066caa0dc8e79495b960104729406c7a" ]
 }
