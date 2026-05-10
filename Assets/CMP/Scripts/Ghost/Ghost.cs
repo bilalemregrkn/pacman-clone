@@ -9,7 +9,7 @@ namespace CMP.Scripts
 
         private GhostStateMachine _controller;
 
-        private void Start()
+        public void Init(GridData gridData, Pacman pacman, ISignalBus signalBus, IUpdateManager updateManager, ISFXManager sfxManager, ScoreManager scoreManager)
         {
             var settings = AssetDatabase.Instance.GameSettings;
             var display = GetComponent<GhostDisplay>();
@@ -21,15 +21,15 @@ namespace CMP.Scripts
                 display.Init(color);
             }
 
-            var gridData = ServiceLocator.Get<GridData>();
-            var pacman = ServiceLocator.Get<Pacman>();
             var spawnCells = gridData.GetCoordsOfCellType(CellType.AiSpawnZone);
-
             var spawnPos = GhostIndex < spawnCells.Count ? spawnCells[GhostIndex] : spawnCells[0];
-            var movement = new GhostMovement(transform, gridData, spawnPos);
-            _controller = new GhostStateMachine(movement, gridData, pacman.transform, GhostIndex, spawnPos, display);
 
-            ServiceLocator.Get<UpdateManager>().Register(_controller);
+            var movement = new GhostMovement(transform, gridData, spawnPos);
+            _controller = new GhostStateMachine(
+                movement, gridData, pacman.transform, GhostIndex, spawnPos,
+                signalBus, updateManager, sfxManager, scoreManager, display);
+
+            updateManager.Register(_controller);
         }
 
         public void StopController()

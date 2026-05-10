@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace App
 {
-    public class SignalBus
+    public class SignalBus : ISignalBus
     {
         public static readonly SignalBus Instance = new();
 

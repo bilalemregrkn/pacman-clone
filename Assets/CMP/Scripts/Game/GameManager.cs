@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using App;
 using CMP.Scripts.Helper;
+using Reflex.Attributes;
 using UnityEngine;
 
 namespace CMP.Scripts
@@ -17,6 +18,12 @@ namespace CMP.Scripts
         [SerializeField] private GridData _mapGridData;
         [SerializeField] private GridData _baitGridData;
 
+        [Inject] private IUpdateManager _updateManager;
+        [Inject] private ISFXManager _sfxManager;
+        [Inject] private ICanvasManager _canvasManager;
+        [Inject] private ISignalBus _signalBus;
+        [Inject] private ScoreManager _scoreManager;
+
         private Pacman _pacman;
         private InputManager _inputManager;
         private GameMode _gameMode = GameMode.Scatter;
@@ -26,37 +33,32 @@ namespace CMP.Scripts
         private int _remainingBaits;
         private float _frightenedTimer;
 
-        private void Awake()
+        private void Start()
         {
             _inputManager = Instantiate(AssetDatabase.Instance.InputManagerPrefab);
 
-            ServiceLocator.Register<InputManager>(_inputManager);
-            ServiceLocator.Register<GridData>(_mapGridData);
+            _signalBus.Subscribe<GameOverSignal>(OnGameOver);
+            _signalBus.Subscribe<PacmanMovedSignal>(OnPacmanMoved);
+            _signalBus.Subscribe<PacmanStartedMoveSignal>(OnPacmanStartedMove);
+            _signalBus.Subscribe<FrightenedModeSignal>(OnFrightenedMode);
 
-            SignalBus.Instance.Subscribe<GameOverSignal>(OnGameOver);
-            SignalBus.Instance.Subscribe<PacmanMovedSignal>(OnPacmanMoved);
-            SignalBus.Instance.Subscribe<PacmanStartedMoveSignal>(OnPacmanStartedMove);
-            SignalBus.Instance.Subscribe<FrightenedModeSignal>(OnFrightenedMode);
-        }
-
-        private void Start()
-        {
             _pacman = Instantiate(AssetDatabase.Instance.PacmanPrefab);
+            _pacman.GetComponent<PacmanMovement>()?.Init(_inputManager, _mapGridData, _updateManager, _signalBus);
 
             var settings = AssetDatabase.Instance.GameSettings;
             for (var i = 0; i < settings.AiCharacterCount; i++)
             {
                 var ghost = Instantiate(AssetDatabase.Instance.Ghost);
                 ghost.GhostIndex = i;
+                ghost.Init(_mapGridData, _pacman, _signalBus, _updateManager, _sfxManager, _scoreManager);
                 _ghosts.Add(ghost);
             }
 
             SpawnBaits(_baitGridData);
-
             CreateBackground(_mapGridData);
             AdjustCamera(_mapGridData);
 
-            ServiceLocator.Get<CanvasManager>().Show<CanvasGameplay>();
+            _canvasManager.Show<CanvasGameplay>();
         }
 
         private void SpawnBaits(GridData dataGrid)
@@ -152,15 +154,14 @@ namespace CMP.Scripts
         private void OnGameWon()
         {
             _gameMode = GameMode.GameOver;
-            SignalBus.Instance.Fire(new GameWonSignal());
-            ServiceLocator.Get<UpdateManager>().Unregister(_pacman.GetComponent<PacmanMovement>());
+            _signalBus.Fire(new GameWonSignal());
+            _updateManager.Unregister(_pacman.GetComponent<PacmanMovement>());
             foreach (var ghost in _ghosts)
                 ghost.StopController();
 
-            ServiceLocator.Get<SFXManager>()?.Play(SFXType.WON);
-            var canvas = ServiceLocator.Get<CanvasManager>();
-            canvas.Hide<CanvasGameplay>();
-            canvas.Show<CanvasWon>();
+            _sfxManager.Play(SFXType.WON);
+            _canvasManager.Hide<CanvasGameplay>();
+            _canvasManager.Show<CanvasWon>();
         }
 
         private void Update()
@@ -183,7 +184,7 @@ namespace CMP.Scripts
             if (_frightenedTimer <= 0f)
             {
                 _frightenedTimer = 0f;
-                SignalBus.Instance.Fire(new FrightenedModeEndedSignal());
+                _signalBus.Fire(new FrightenedModeEndedSignal());
             }
         }
 
@@ -193,7 +194,7 @@ namespace CMP.Scripts
             var pacmanMovement = _pacman.GetComponent<PacmanMovement>();
             if (pacmanMovement == null) return;
 
-            bool anyGhostSeenPacman = false;
+            var anyGhostSeenPacman = false;
 
             foreach (var ghost in _ghosts)
             {
@@ -212,12 +213,12 @@ namespace CMP.Scripts
             if (anyGhostSeenPacman && _gameMode == GameMode.Scatter)
             {
                 _gameMode = GameMode.Chase;
-                SignalBus.Instance.Fire(new ChaseModeSignal());
+                _signalBus.Fire(new ChaseModeSignal());
             }
             else if (!anyGhostSeenPacman && _gameMode == GameMode.Chase)
             {
                 _gameMode = GameMode.Scatter;
-                SignalBus.Instance.Fire(new ScatterModeSignal());
+                _signalBus.Fire(new ScatterModeSignal());
             }
         }
 
@@ -242,14 +243,13 @@ namespace CMP.Scripts
             if (_gameMode == GameMode.GameOver) return;
             _gameMode = GameMode.GameOver;
             _pacman.PlayFailAnimation();
-            ServiceLocator.Get<UpdateManager>().Unregister(_pacman.GetComponent<PacmanMovement>());
+            _updateManager.Unregister(_pacman.GetComponent<PacmanMovement>());
             foreach (var ghost in _ghosts)
                 ghost.StopController();
 
-            ServiceLocator.Get<SFXManager>()?.Play(SFXType.FAIL);
-            var canvas = ServiceLocator.Get<CanvasManager>();
-            canvas.Hide<CanvasGameplay>();
-            canvas.Show<CanvasFail>();
+            _sfxManager.Play(SFXType.FAIL);
+            _canvasManager.Hide<CanvasGameplay>();
+            _canvasManager.Show<CanvasFail>();
         }
 
         private void CreateBackground(GridData gridData)

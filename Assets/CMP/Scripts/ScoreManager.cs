@@ -1,27 +1,29 @@
 using App;
+using Reflex.Attributes;
 using UnityEngine;
 
 namespace CMP.Scripts
 {
     public class ScoreManager : MonoBehaviour
     {
+        [Inject] private ISignalBus _signalBus;
+
         public int Score { get; private set; }
 
-        private void Awake()
+        private void Start()
         {
-            ServiceLocator.Register<ScoreManager>(this);
-            SignalBus.Instance.Subscribe<BaitCollectedSignal>(OnBaitCollected);
+            _signalBus.Subscribe<BaitCollectedSignal>(OnBaitCollected);
         }
 
         private void OnDestroy()
         {
-            SignalBus.Instance.Unsubscribe<BaitCollectedSignal>(OnBaitCollected);
+            _signalBus.Unsubscribe<BaitCollectedSignal>(OnBaitCollected);
         }
 
         public void AddScore(int amount)
         {
             Score += amount;
-            SignalBus.Instance.Fire(new ScoreChangedSignal(Score));
+            _signalBus.Fire(new ScoreChangedSignal(Score));
         }
 
         private void OnBaitCollected(BaitCollectedSignal signal) => AddScore(signal.Score);

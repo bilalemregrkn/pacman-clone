@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using App;
+using Reflex.Attributes;
 using UnityEngine;
 
 namespace CMP.Scripts
@@ -8,6 +9,9 @@ namespace CMP.Scripts
     {
         private static readonly List<CellType> MovableCells = new()
             { CellType.Empty, CellType.Pacman, CellType.JoinGameCell };
+
+        private IUpdateManager _updateManager;
+        private ISignalBus _signalBus;
 
         private InputManager _inputManager;
         private GridData _gridData;
@@ -23,16 +27,18 @@ namespace CMP.Scripts
 
         public Vector2Int GridPosition => _gridPosition;
 
-        private void Start()
+        public void Init(InputManager inputManager, GridData gridData, IUpdateManager updateManager, ISignalBus signalBus)
         {
-            _inputManager = ServiceLocator.Get<InputManager>();
-            _gridData = ServiceLocator.Get<GridData>();
+            _inputManager = inputManager;
+            _gridData = gridData;
+            _updateManager = updateManager;
+            _signalBus = signalBus;
 
             var spawnCoords = _gridData.GetCoordsOfCellType(CellType.Pacman);
             _gridPosition = spawnCoords[0];
             transform.position = new Vector3(_gridPosition.x, _gridPosition.y, 0f);
 
-            ServiceLocator.Get<UpdateManager>().Register(this);
+            _updateManager.Register(this);
         }
 
         public void Tick()
@@ -63,7 +69,6 @@ namespace CMP.Scripts
             _currentDirection = _bufferedDirection;
             _bufferedDirection = Direction.None;
 
-            // Swap endpoints and mirror the timer so the sprite doesn't jump
             (_moveFrom, _moveTo) = (_moveTo, _moveFrom);
             _moveTimer = AssetDatabase.Instance.GameSettings.PacmanMovementDuration - _moveTimer;
             _gridPosition = Vector2Int.RoundToInt(_moveTo);
@@ -104,7 +109,7 @@ namespace CMP.Scripts
             _gridPosition = target;
 
             transform.rotation = _currentDirection.ToQuaternion();
-            SignalBus.Instance.Fire(new PacmanStartedMoveSignal(from, target));
+            _signalBus.Fire(new PacmanStartedMoveSignal(from, target));
         }
 
         private void AdvanceMovement()
@@ -116,7 +121,7 @@ namespace CMP.Scripts
             if (t >= 1f)
             {
                 _isMoving = false;
-                SignalBus.Instance.Fire(new PacmanMovedSignal(_gridPosition));
+                _signalBus.Fire(new PacmanMovedSignal(_gridPosition));
                 TryStartMovement();
             }
         }

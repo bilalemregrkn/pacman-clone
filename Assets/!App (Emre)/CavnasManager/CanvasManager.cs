@@ -3,16 +3,11 @@ using UnityEngine;
 
 namespace App
 {
-    public class CanvasManager : MonoBehaviour
+    public class CanvasManager : MonoBehaviour, ICanvasManager
     {
         [SerializeField] private CanvasSettings _settings;
 
         private readonly Dictionary<System.Type, CanvasBase> _canvases = new();
-
-        private void Awake()
-        {
-            ServiceLocator.Register<CanvasManager>(this);
-        }
 
         public void Show<T>() where T : CanvasBase => GetCanvas<T>()?.Appear();
 

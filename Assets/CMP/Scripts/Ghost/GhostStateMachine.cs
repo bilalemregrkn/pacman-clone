@@ -17,6 +17,11 @@ namespace CMP.Scripts
     {
         private readonly GhostBlackboard _blackboard;
         private readonly GhostDisplay _display;
+        private readonly ISignalBus _signalBus;
+        private readonly IUpdateManager _updateManager;
+        private readonly ISFXManager _sfxManager;
+        private readonly ScoreManager _scoreManager;
+
         private float _joinTimer;
         private bool _joinedGame;
         private bool _stopped;
@@ -25,9 +30,24 @@ namespace CMP.Scripts
 
         public GhostStateType StateType { get; private set; } = GhostStateType.InHouse;
 
-        public GhostStateMachine(GhostMovement movement, GridData gridData, Transform pacmanTransform, int index, Vector2Int spawnPosition, GhostDisplay display = null)
+        public GhostStateMachine(
+            GhostMovement movement,
+            GridData gridData,
+            Transform pacmanTransform,
+            int index,
+            Vector2Int spawnPosition,
+            ISignalBus signalBus,
+            IUpdateManager updateManager,
+            ISFXManager sfxManager,
+            ScoreManager scoreManager,
+            GhostDisplay display = null)
         {
+            _signalBus = signalBus;
+            _updateManager = updateManager;
+            _sfxManager = sfxManager;
+            _scoreManager = scoreManager;
             _display = display;
+
             _blackboard = new GhostBlackboard
             {
                 Movement = movement,
@@ -40,20 +60,20 @@ namespace CMP.Scripts
             };
             TransitionTo(new InHouseState(_blackboard), GhostStateType.InHouse);
 
-            SignalBus.Instance.Subscribe<ChaseModeSignal>(OnChaseMode);
-            SignalBus.Instance.Subscribe<ScatterModeSignal>(OnScatterMode);
-            SignalBus.Instance.Subscribe<FrightenedModeSignal>(OnFrightenedMode);
-            SignalBus.Instance.Subscribe<FrightenedModeEndedSignal>(OnFrightenedModeEnded);
+            _signalBus.Subscribe<ChaseModeSignal>(OnChaseMode);
+            _signalBus.Subscribe<ScatterModeSignal>(OnScatterMode);
+            _signalBus.Subscribe<FrightenedModeSignal>(OnFrightenedMode);
+            _signalBus.Subscribe<FrightenedModeEndedSignal>(OnFrightenedModeEnded);
         }
 
         public void Stop()
         {
             _stopped = true;
-            SignalBus.Instance.Unsubscribe<ChaseModeSignal>(OnChaseMode);
-            SignalBus.Instance.Unsubscribe<ScatterModeSignal>(OnScatterMode);
-            SignalBus.Instance.Unsubscribe<FrightenedModeSignal>(OnFrightenedMode);
-            SignalBus.Instance.Unsubscribe<FrightenedModeEndedSignal>(OnFrightenedModeEnded);
-            ServiceLocator.Get<UpdateManager>().Unregister(this);
+            _signalBus.Unsubscribe<ChaseModeSignal>(OnChaseMode);
+            _signalBus.Unsubscribe<ScatterModeSignal>(OnScatterMode);
+            _signalBus.Unsubscribe<FrightenedModeSignal>(OnFrightenedMode);
+            _signalBus.Unsubscribe<FrightenedModeEndedSignal>(OnFrightenedModeEnded);
+            _updateManager.Unregister(this);
         }
 
         public void Tick()
@@ -91,7 +111,7 @@ namespace CMP.Scripts
             if (_frightened)
                 SendToSpawn();
             else
-                SignalBus.Instance.Fire(new GameOverSignal());
+                _signalBus.Fire(new GameOverSignal());
         }
 
         private void SendToSpawn()
@@ -102,8 +122,8 @@ namespace CMP.Scripts
             _joinTimer = 0f;
             _display?.ResetColor();
             TransitionTo(new InHouseState(_blackboard), GhostStateType.InHouse);
-            ServiceLocator.Get<ScoreManager>().AddScore(_blackboard.Settings.GhostEatenScore);
-            ServiceLocator.Get<SFXManager>()?.Play(SFXType.GHOST_EATEN);
+            _scoreManager.AddScore(_blackboard.Settings.GhostEatenScore);
+            _sfxManager.Play(SFXType.GHOST_EATEN);
         }
 
         private void OnJoinedGame()

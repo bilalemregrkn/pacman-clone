@@ -3,15 +3,14 @@ using UnityEngine;
 
 namespace App
 {
-    public class UpdateManager : MonoBehaviour
+    public class UpdateManager : MonoBehaviour, IUpdateManager
     {
+        public static UpdateManager Instance { get; private set; }
+
         private readonly List<IUpdatable> _updatables = new();
         private readonly List<IUpdatable> _pendingRemove = new();
 
-        private void Awake()
-        {
-            ServiceLocator.Register<UpdateManager>(this);
-        }
+        private void Awake() => Instance = this;
 
         public void Register(IUpdatable updatable) => _updatables.Add(updatable);
 

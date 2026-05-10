@@ -13,7 +13,7 @@ namespace CMP.Scripts
         private void Start()
         {
             _spriteRenderer = GetComponent<SpriteRenderer>();
-            ServiceLocator.Get<UpdateManager>().Register(this);
+            UpdateManager.Instance.Register(this);
         }
 
         public void Tick()
@@ -27,7 +27,6 @@ namespace CMP.Scripts
         }
 
         protected override int GetScore() => AssetDatabase.Instance.GameSettings.PowerBaitScore;
-
         protected override string GetSFXKey() => SFXType.POWERBAIT;
 
         protected override void OnCollected()
