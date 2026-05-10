@@ -25,7 +25,11 @@ namespace CMP.Scripts
 
     public readonly struct ScatterModeSignal { }
 
-    public readonly struct BaitCollectedSignal { }
+    public readonly struct BaitCollectedSignal
+    {
+        public readonly int Score;
+        public BaitCollectedSignal(int score) => Score = score;
+    }
 
     public readonly struct GameWonSignal { }
 

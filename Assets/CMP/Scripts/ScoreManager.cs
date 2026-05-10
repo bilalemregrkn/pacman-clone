@@ -18,10 +18,9 @@ namespace CMP.Scripts
             SignalBus.Instance.Unsubscribe<BaitCollectedSignal>(OnBaitCollected);
         }
 
-        private void OnBaitCollected(BaitCollectedSignal _)
+        private void OnBaitCollected(BaitCollectedSignal signal)
         {
-            Score++;
-            Debug.Log($"[ScoreManager] Score: {Score}");
+            Score += signal.Score;
             SignalBus.Instance.Fire(new ScoreChangedSignal(Score));
         }
     }

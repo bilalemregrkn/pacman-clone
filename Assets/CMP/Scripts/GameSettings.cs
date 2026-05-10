@@ -16,6 +16,8 @@ namespace CMP.Scripts
         public float[] AiJoinDelays = { 3f, 6f, 9f };
         public float CatchDistance = 0.4f;
         public float CameraPadding = 1f;
+        public int BaitScore = 10;
+        public int PowerBaitScore = 50;
 
         public static readonly Direction[] DirectionsToCheck =
             { Direction.Left, Direction.Right, Direction.Up, Direction.Down };

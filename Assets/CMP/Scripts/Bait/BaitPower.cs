@@ -26,6 +26,8 @@ namespace CMP.Scripts
             }
         }
 
+        protected override int GetScore() => AssetDatabase.Instance.GameSettings.PowerBaitScore;
+
         protected override void OnCollected()
         {
             SignalBus.Instance.Fire(new FrightenedModeSignal());
