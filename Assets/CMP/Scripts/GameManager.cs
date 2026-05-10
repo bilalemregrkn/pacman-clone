@@ -56,41 +56,24 @@ namespace CMP.Scripts
 
         private void SpawnBaits(GridData gridData)
         {
-            var baitPrefab = AssetDatabase.Instance.BaitPrefab;
-            var reachable = GetPacmanReachableCells(gridData);
+            var baitGridData = AssetDatabase.Instance.BaitGridData;
+            if (baitGridData == null) return;
 
-            foreach (var cell in reachable)
+            foreach (var (cell, cellType) in baitGridData.GetAllOfTypes(CellType.Bait, CellType.PowerBait))
             {
-                if (gridData.GetCellAt(cell) != CellType.Empty) continue;
-                var bait = Instantiate(baitPrefab, new Vector3(cell.x, cell.y, 0f), Quaternion.identity);
+                if (!gridData.GetInBounds(cell)) continue;
+                Bait prefab = cellType switch
+                {
+                    CellType.Bait      => AssetDatabase.Instance.BaitPrefab,
+                    CellType.PowerBait => AssetDatabase.Instance.PowerBaitPrefab,
+                    _                  => null,
+                };
+                if (prefab == null) continue;
+                var bait = Instantiate(prefab, new Vector3(cell.x, cell.y, 0f), Quaternion.identity);
                 _baits[cell] = bait;
             }
 
             _remainingBaits = _baits.Count;
-        }
-
-        private HashSet<Vector2Int> GetPacmanReachableCells(GridData gridData)
-        {
-            var start = gridData.GetCoordsOfCellType(CellType.Pacman)[0];
-            var visited = new HashSet<Vector2Int> { start };
-            var queue = new Queue<Vector2Int>();
-            queue.Enqueue(start);
-
-            while (queue.Count > 0)
-            {
-                var current = queue.Dequeue();
-                foreach (var dir in GameSettings.DirectionsToCheck) // static — direction list never changes
-                {
-                    var next = current + dir.ToVector2Int();
-                    if (visited.Contains(next)) continue;
-                    var cell = gridData.GetCellAtOrDefault(next, CellType.Wall);
-                    if (cell != CellType.Empty && cell != CellType.JoinGameCell) continue;
-                    visited.Add(next);
-                    queue.Enqueue(next);
-                }
-            }
-
-            return visited;
         }
 
         private void OnPacmanMoved(PacmanMovedSignal signal)

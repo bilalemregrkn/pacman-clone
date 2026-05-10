@@ -11,6 +11,8 @@ namespace CMP.Scripts
         AiGate,
         Pacman,
         JoinGameCell,
+        Bait,
+        PowerBait,
         Invalid,
     }
 
@@ -20,6 +22,7 @@ namespace CMP.Scripts
         public int Width;
         public int Height;
         public CellType[] Grid;
+        public BrushContainer BrushContainer;
 
         public List<Vector2Int> GetCoordsOfCellType(CellType targetType)
         {
@@ -58,9 +61,29 @@ namespace CMP.Scripts
             return Grid[y * Width + x];
         }
         
+        public void Replace(CellType oldType, CellType newType)
+        {
+            for (var i = 0; i < Grid.Length; i++)
+                if (Grid[i] == oldType) Grid[i] = newType;
+        }
+
         public bool IsCellMovable(Vector2Int cellCoords, List<CellType> availableCells)
         {
             return GetInBounds(cellCoords) && availableCells.Contains(GetCellAt(cellCoords));
+        }
+
+        public List<(Vector2Int cell, CellType type)> GetAllOfTypes(params CellType[] types)
+        {
+            var result = new List<(Vector2Int, CellType)>();
+            var typeSet = new HashSet<CellType>(types);
+            for (var i = 0; i < Grid.Length; i++)
+            {
+                if (!typeSet.Contains(Grid[i])) continue;
+                var y = i / Width;
+                var x = i - y * Width;
+                result.Add((new Vector2Int(x, y), Grid[i]));
+            }
+            return result;
         }
     }
 }
