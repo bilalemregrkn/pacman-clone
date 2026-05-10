@@ -7,4 +7,10 @@ namespace CMP.Scripts
         public readonly Vector2Int GridPosition;
         public PacmanMovedSignal(Vector2Int gridPosition) => GridPosition = gridPosition;
     }
+
+    public readonly struct GameOverSignal { }
+
+    public readonly struct ChaseModeSignal { }
+
+    public readonly struct ScatterModeSignal { }
 }

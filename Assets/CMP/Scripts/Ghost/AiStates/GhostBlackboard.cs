@@ -1,7 +1,13 @@
+using UnityEngine;
+
 namespace CMP.Scripts.AiStates
 {
     public class GhostBlackboard
     {
-
+        public GhostMovement Movement;
+        public GridData GridData;
+        public Transform PacmanTransform;
+        public int GhostIndex;
+        public GhostState CurrentState;
     }
 }

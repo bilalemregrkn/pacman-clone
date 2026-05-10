@@ -1,3 +1,4 @@
+using App;
 using UnityEngine;
 
 namespace CMP.Scripts
@@ -6,5 +7,15 @@ namespace CMP.Scripts
     {
         public Animator Animator;
         private const string FailAnimationName = "FailAnimation";
+
+        private void Awake()
+        {
+            ServiceLocator.Register<Pacman>(this);
+        }
+
+        public void PlayFailAnimation()
+        {
+            Animator.Play(FailAnimationName);
+        }
     }
 }

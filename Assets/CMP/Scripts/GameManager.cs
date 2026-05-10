@@ -26,15 +26,101 @@ namespace CMP.Scripts
 
             ServiceLocator.Register<InputManager>(_inputManager);
             ServiceLocator.Register<GridData>(gridData);
+
+            SignalBus.Instance.Subscribe<GameOverSignal>(OnGameOver);
         }
 
         private void Start()
         {
             var gridData = AssetDatabase.Instance.GridData;
+
+            // Instantiate Pacman first so it registers with ServiceLocator before ghosts query it
+            // (Unity calls Awake immediately on Instantiate, before returning here)
             _pacman = Instantiate(AssetDatabase.Instance.PacmanPrefab);
+
+            for (var i = 0; i < GameSettings.AiCharacterCount; i++)
+            {
+                var ghost = Instantiate(AssetDatabase.Instance.Ghost);
+                ghost.GhostIndex = i;
+                _ghosts.Add(ghost);
+            }
 
             CreateBackground(gridData);
             AdjustCamera(gridData);
+        }
+
+        private void Update()
+        {
+            if (_gameMode == GameMode.GameOver) return;
+            CheckLineOfSight();
+        }
+
+        private void CheckLineOfSight()
+        {
+            var pacmanPos = _pacman.transform.position;
+            var pacmanMovement = _pacman.GetComponent<PacmanMovement>();
+            if (pacmanMovement == null) return;
+
+            var gridData = AssetDatabase.Instance.GridData;
+            bool anyGhostSeenPacman = false;
+
+            foreach (var ghost in _ghosts)
+            {
+                var ghostPos = ghost.transform.position;
+                var delta = pacmanPos - ghostPos;
+                var dist = delta.magnitude;
+
+                // Only check ghosts within a relevant range
+                if (dist > GameSettings.CatchDistance * 6f) continue;
+
+                // Cast a ray between ghost and pacman checking for walls
+                if (HasLineOfSight(ghostPos, pacmanPos, gridData))
+                {
+                    anyGhostSeenPacman = true;
+                    break;
+                }
+            }
+
+            if (anyGhostSeenPacman && _gameMode == GameMode.Scatter)
+            {
+                _gameMode = GameMode.Chase;
+                SignalBus.Instance.Fire(new ChaseModeSignal());
+            }
+            else if (!anyGhostSeenPacman && _gameMode == GameMode.Chase)
+            {
+                _gameMode = GameMode.Scatter;
+                SignalBus.Instance.Fire(new ScatterModeSignal());
+            }
+        }
+
+        private bool HasLineOfSight(Vector3 from, Vector3 to, GridData gridData)
+        {
+            var delta = to - from;
+            var dist = delta.magnitude;
+            var steps = Mathf.CeilToInt(dist);
+
+            for (var i = 1; i < steps; i++)
+            {
+                var point = from + delta * (i / (float)steps);
+                var cell = new Vector2Int(Mathf.RoundToInt(point.x), Mathf.RoundToInt(point.y));
+                var cellType = gridData.GetCellAtOrDefault(cell, CellType.Wall);
+                if (cellType == CellType.Wall)
+                    return false;
+            }
+
+            return true;
+        }
+
+        private void OnGameOver(GameOverSignal _)
+        {
+            if (_gameMode == GameMode.GameOver) return;
+            _gameMode = GameMode.GameOver;
+            _pacman.PlayFailAnimation();
+            ServiceLocator.Get<UpdateManager>().Unregister(
+                _pacman.GetComponent<PacmanMovement>()
+            );
+            foreach (var ghost in _ghosts)
+                ghost.StopController();
         }
 
         private void CreateBackground(GridData gridData)
@@ -42,18 +128,25 @@ namespace CMP.Scripts
             var targetTexture = MapTextureGenerator.Generate(gridData, AssetDatabase.Instance.MapVisualSettings);
             var textureObject = new GameObject("MapTexture");
             textureObject.transform.position = new Vector3(-0.5f, -0.5f, 0f);
-            var targetSprite = Sprite.Create(targetTexture, new Rect(0f, 0f, targetTexture.width, targetTexture.height),
-                Vector2.zero,AssetDatabase.Instance.MapVisualSettings.pixelsPerCell);
+            var targetSprite = Sprite.Create(targetTexture,
+                new Rect(0f, 0f, targetTexture.width, targetTexture.height),
+                Vector2.zero, AssetDatabase.Instance.MapVisualSettings.pixelsPerCell);
             var spriteRenderer = textureObject.AddComponent<SpriteRenderer>();
             spriteRenderer.sprite = targetSprite;
             spriteRenderer.sortingOrder = -1;
         }
-        
+
         private void AdjustCamera(GridData gridData)
         {
             var mainCamera = Camera.main;
-            mainCamera.orthographicSize = gridData.Height + GameSettings.CameraPadding;
-            mainCamera.transform.position = new Vector3(gridData.Width / 2f - 0.5f, 0f, -10f);
+            var aspectRatio = (float)Screen.width / Screen.height;
+            var halfH = gridData.Height / 2f + GameSettings.CameraPadding;
+            var halfW = gridData.Width / 2f / aspectRatio + GameSettings.CameraPadding;
+            mainCamera.orthographicSize = Mathf.Max(halfH, halfW);
+            mainCamera.transform.position = new Vector3(
+                gridData.Width / 2f - 0.5f,
+                gridData.Height / 2f - 0.5f,
+                -10f);
         }
     }
 }
