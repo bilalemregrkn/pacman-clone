@@ -102,6 +102,7 @@ namespace CMP.Scripts
             _joinTimer = 0f;
             _display?.ResetColor();
             TransitionTo(new InHouseState(_blackboard), GhostStateType.InHouse);
+            ServiceLocator.Get<ScoreManager>().AddScore(_blackboard.Settings.GhostEatenScore);
         }
 
         private void OnJoinedGame()

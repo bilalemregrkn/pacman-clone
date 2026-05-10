@@ -18,6 +18,7 @@ namespace CMP.Scripts
         public float CameraPadding = 1f;
         public int BaitScore = 10;
         public int PowerBaitScore = 50;
+        public int GhostEatenScore = 400;
 
         public static readonly Direction[] DirectionsToCheck =
             { Direction.Left, Direction.Right, Direction.Up, Direction.Down };
