@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace CMP.Scripts.AiStates
@@ -10,5 +11,7 @@ namespace CMP.Scripts.AiStates
         public int GhostIndex;
         public GhostState CurrentState;
         public GameSettings Settings;
+        public Vector2Int SpawnPosition;
+        public Action OnJoinedGame;
     }
 }

@@ -8,6 +8,17 @@ namespace CMP.Scripts
         public PacmanMovedSignal(Vector2Int gridPosition) => GridPosition = gridPosition;
     }
 
+    public readonly struct PacmanStartedMoveSignal
+    {
+        public readonly Vector2Int From;
+        public readonly Vector2Int To;
+        public PacmanStartedMoveSignal(Vector2Int from, Vector2Int to)
+        {
+            From = from;
+            To = to;
+        }
+    }
+
     public readonly struct GameOverSignal { }
 
     public readonly struct ChaseModeSignal { }
@@ -17,4 +28,8 @@ namespace CMP.Scripts
     public readonly struct BaitCollectedSignal { }
 
     public readonly struct GameWonSignal { }
+
+    public readonly struct FrightenedModeSignal { }
+
+    public readonly struct FrightenedModeEndedSignal { }
 }

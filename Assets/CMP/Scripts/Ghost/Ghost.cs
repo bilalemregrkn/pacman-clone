@@ -27,7 +27,7 @@ namespace CMP.Scripts
 
             var spawnPos = GhostIndex < spawnCells.Count ? spawnCells[GhostIndex] : spawnCells[0];
             var movement = new GhostMovement(transform, gridData, spawnPos);
-            _controller = new GhostStateMachine(movement, gridData, pacman.transform, GhostIndex, display);
+            _controller = new GhostStateMachine(movement, gridData, pacman.transform, GhostIndex, spawnPos, display);
 
             ServiceLocator.Get<UpdateManager>().Register(_controller);
         }
@@ -35,6 +35,7 @@ namespace CMP.Scripts
         public void StopController()
         {
             _controller?.Stop();
+            GetComponent<GhostDisplay>()?.Cleanup();
         }
     }
 }

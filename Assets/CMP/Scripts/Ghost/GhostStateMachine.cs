@@ -4,6 +4,14 @@ using UnityEngine;
 
 namespace CMP.Scripts
 {
+    public enum GhostStateType
+    {
+        InHouse,
+        JoiningGame,
+        Scatter,
+        Chase,
+    }
+
     public class GhostStateMachine : IUpdatable
     {
         private readonly GhostBlackboard _blackboard;
@@ -11,8 +19,12 @@ namespace CMP.Scripts
         private float _joinTimer;
         private bool _joinedGame;
         private bool _stopped;
+        private bool _frightened;
+        private bool _chasing;
 
-        public GhostStateMachine(GhostMovement movement, GridData gridData, Transform pacmanTransform, int index, GhostDisplay display = null)
+        public GhostStateType StateType { get; private set; } = GhostStateType.InHouse;
+
+        public GhostStateMachine(GhostMovement movement, GridData gridData, Transform pacmanTransform, int index, Vector2Int spawnPosition, GhostDisplay display = null)
         {
             _display = display;
             _blackboard = new GhostBlackboard
@@ -22,12 +34,15 @@ namespace CMP.Scripts
                 PacmanTransform = pacmanTransform,
                 GhostIndex = index,
                 Settings = AssetDatabase.Instance.GameSettings,
+                SpawnPosition = spawnPosition,
+                OnJoinedGame = OnJoinedGame,
             };
-            _blackboard.CurrentState = new InHouseState(_blackboard);
-            _blackboard.CurrentState.OnEnter();
+            TransitionTo(new InHouseState(_blackboard), GhostStateType.InHouse);
 
             SignalBus.Instance.Subscribe<ChaseModeSignal>(OnChaseMode);
             SignalBus.Instance.Subscribe<ScatterModeSignal>(OnScatterMode);
+            SignalBus.Instance.Subscribe<FrightenedModeSignal>(OnFrightenedMode);
+            SignalBus.Instance.Subscribe<FrightenedModeEndedSignal>(OnFrightenedModeEnded);
         }
 
         public void Stop()
@@ -35,6 +50,8 @@ namespace CMP.Scripts
             _stopped = true;
             SignalBus.Instance.Unsubscribe<ChaseModeSignal>(OnChaseMode);
             SignalBus.Instance.Unsubscribe<ScatterModeSignal>(OnScatterMode);
+            SignalBus.Instance.Unsubscribe<FrightenedModeSignal>(OnFrightenedMode);
+            SignalBus.Instance.Unsubscribe<FrightenedModeEndedSignal>(OnFrightenedModeEnded);
             ServiceLocator.Get<UpdateManager>().Unregister(this);
         }
 
@@ -48,7 +65,7 @@ namespace CMP.Scripts
                 if (_joinTimer >= _blackboard.Settings.AiJoinDelays[_blackboard.GhostIndex])
                 {
                     _joinedGame = true;
-                    TransitionTo(new JoiningGameState(_blackboard));
+                    TransitionTo(new JoiningGameState(_blackboard), GhostStateType.JoiningGame);
                 }
             }
 
@@ -61,31 +78,59 @@ namespace CMP.Scripts
 
         private void CheckCatchDistance()
         {
-            if (_blackboard.CurrentState is InHouseState || _blackboard.CurrentState is JoiningGameState)
+            if (StateType is GhostStateType.InHouse or GhostStateType.JoiningGame)
                 return;
 
             var ghostPos = _blackboard.Movement.WorldPosition;
             var pacmanPos = _blackboard.PacmanTransform.position;
             var dist = Vector3.Distance(ghostPos, pacmanPos);
 
-            if (dist <= _blackboard.Settings.CatchDistance)
+            if (dist > _blackboard.Settings.CatchDistance) return;
+
+            if (_frightened)
+                SendToSpawn();
+            else
                 SignalBus.Instance.Fire(new GameOverSignal());
+        }
+
+        private void SendToSpawn()
+        {
+            _blackboard.Movement.Teleport(_blackboard.SpawnPosition);
+            _joinedGame = false;
+            _joinTimer = 0f;
+            _display?.ResetColor();
+            TransitionTo(new InHouseState(_blackboard), GhostStateType.InHouse);
+        }
+
+        private void OnJoinedGame()
+        {
+            if (_chasing)
+                TransitionTo(new ChaseState(_blackboard), GhostStateType.Chase);
+            else
+                TransitionTo(new ScatterState(_blackboard), GhostStateType.Scatter);
         }
 
         private void OnChaseMode(ChaseModeSignal _)
         {
-            if (_blackboard.CurrentState is ScatterState)
-                TransitionTo(new ChaseState(_blackboard));
+            _chasing = true;
+            if (StateType == GhostStateType.Scatter)
+                TransitionTo(new ChaseState(_blackboard), GhostStateType.Chase);
         }
 
         private void OnScatterMode(ScatterModeSignal _)
         {
-            if (_blackboard.CurrentState is ChaseState)
-                TransitionTo(new ScatterState(_blackboard));
+            _chasing = false;
+            if (StateType == GhostStateType.Chase)
+                TransitionTo(new ScatterState(_blackboard), GhostStateType.Scatter);
         }
 
-        private void TransitionTo(GhostState next)
+        private void OnFrightenedMode(FrightenedModeSignal _) => _frightened = true;
+
+        private void OnFrightenedModeEnded(FrightenedModeEndedSignal _) => _frightened = false;
+
+        private void TransitionTo(GhostState next, GhostStateType type)
         {
+            StateType = type;
             _blackboard.CurrentState = next;
             next.OnEnter();
         }

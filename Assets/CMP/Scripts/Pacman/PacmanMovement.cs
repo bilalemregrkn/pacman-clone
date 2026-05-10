@@ -96,6 +96,7 @@ namespace CMP.Scripts
 
         private void StartMove(Vector2Int target)
         {
+            var from = _gridPosition;
             _isMoving = true;
             _moveTimer = 0f;
             _moveFrom = transform.position;
@@ -103,6 +104,7 @@ namespace CMP.Scripts
             _gridPosition = target;
 
             transform.rotation = _currentDirection.ToQuaternion();
+            SignalBus.Instance.Fire(new PacmanStartedMoveSignal(from, target));
         }
 
         private void AdvanceMovement()

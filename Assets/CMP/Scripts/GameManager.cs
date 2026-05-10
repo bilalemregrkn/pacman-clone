@@ -22,7 +22,9 @@ namespace CMP.Scripts
         private GameMode _gameMode = GameMode.Scatter;
         private readonly List<Ghost> _ghosts = new();
         private readonly Dictionary<Vector2Int, BaitBase> _baits = new();
+        private readonly Dictionary<Vector2, BaitBase> _midpointBaits = new();
         private int _remainingBaits;
+        private float _frightenedTimer;
 
         private void Awake()
         {
@@ -33,6 +35,8 @@ namespace CMP.Scripts
 
             SignalBus.Instance.Subscribe<GameOverSignal>(OnGameOver);
             SignalBus.Instance.Subscribe<PacmanMovedSignal>(OnPacmanMoved);
+            SignalBus.Instance.Subscribe<PacmanStartedMoveSignal>(OnPacmanStartedMove);
+            SignalBus.Instance.Subscribe<FrightenedModeSignal>(OnFrightenedMode);
         }
 
         private void Start()
@@ -83,6 +87,51 @@ namespace CMP.Scripts
             }
 
             _remainingBaits = _baits.Count;
+            SpawnIntermediateBaits();
+        }
+
+        private void SpawnIntermediateBaits()
+        {
+            var existing = new List<Vector2Int>(_baits.Keys);
+
+            foreach (var cell in existing)
+            {
+                foreach (var dir in GameSettings.DirectionsToCheck)
+                {
+                    var neighbor = cell + dir.ToVector2Int();
+                    if (!_baits.ContainsKey(neighbor)) continue;
+
+                    var midpoint = new Vector2(
+                        (cell.x + neighbor.x) / 2f,
+                        (cell.y + neighbor.y) / 2f);
+
+                    if (_midpointBaits.ContainsKey(midpoint)) continue;
+
+                    var bait = Instantiate(AssetDatabase.Instance.BaitPrefab,
+                        new Vector3(midpoint.x, midpoint.y, 0f), Quaternion.identity);
+                    _midpointBaits[midpoint] = bait;
+                }
+            }
+
+            _remainingBaits += _midpointBaits.Count;
+        }
+
+        private void OnPacmanStartedMove(PacmanStartedMoveSignal signal)
+        {
+            if (_gameMode == GameMode.GameOver) return;
+
+            var midpoint = new Vector2(
+                (signal.From.x + signal.To.x) / 2f,
+                (signal.From.y + signal.To.y) / 2f);
+
+            if (!_midpointBaits.TryGetValue(midpoint, out var midBait)) return;
+            if (!midBait.gameObject.activeSelf) return;
+
+            midBait.Collect();
+            _remainingBaits--;
+
+            if (_remainingBaits <= 0)
+                OnGameWon();
         }
 
         private void OnPacmanMoved(PacmanMovedSignal signal)
@@ -111,6 +160,24 @@ namespace CMP.Scripts
         {
             if (_gameMode == GameMode.GameOver) return;
             CheckLineOfSight();
+            TickFrightenedTimer();
+        }
+
+        private void OnFrightenedMode(FrightenedModeSignal _)
+        {
+            _frightenedTimer = AssetDatabase.Instance.GameSettings.FrightenedDuration;
+        }
+
+        private void TickFrightenedTimer()
+        {
+            if (_frightenedTimer <= 0f) return;
+
+            _frightenedTimer -= Time.deltaTime;
+            if (_frightenedTimer <= 0f)
+            {
+                _frightenedTimer = 0f;
+                SignalBus.Instance.Fire(new FrightenedModeEndedSignal());
+            }
         }
 
         private void CheckLineOfSight()

@@ -9,6 +9,9 @@ namespace CMP.Scripts
         {
             gameObject.SetActive(false);
             SignalBus.Instance.Fire(new BaitCollectedSignal());
+            OnCollected();
         }
+
+        protected virtual void OnCollected() { }
     }
 }

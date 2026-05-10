@@ -25,8 +25,7 @@ namespace CMP.Scripts.AiStates
 
             if (pos == _targetCell)
             {
-                GhostBlackboard.CurrentState = new ScatterState(GhostBlackboard);
-                GhostBlackboard.CurrentState.OnEnter();
+                GhostBlackboard.OnJoinedGame?.Invoke();
                 return;
             }
 

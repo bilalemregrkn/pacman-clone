@@ -25,5 +25,10 @@ namespace CMP.Scripts
                 _spriteRenderer.enabled = !_spriteRenderer.enabled;
             }
         }
+
+        protected override void OnCollected()
+        {
+            SignalBus.Instance.Fire(new FrightenedModeSignal());
+        }
     }
 }

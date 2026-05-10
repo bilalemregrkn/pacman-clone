@@ -6,6 +6,8 @@ namespace CMP.Scripts
     public class GameSettings : ScriptableObject
     {
         public Color[] GhostColors = { Color.red, Color.cyan, Color.magenta };
+        public Color FrightenedColor = new Color(0.2f, 0.2f, 1f);
+        public float FrightenedDuration = 8f;
 
         public float AiMovementDuration = 0.25f;
         public float PacmanMovementDuration = 0.25f;
