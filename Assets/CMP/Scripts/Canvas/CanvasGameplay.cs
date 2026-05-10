@@ -1,8 +1,9 @@
 using App;
+using CMP.Scripts;
 using TMPro;
 using UnityEngine;
 
-namespace CMP.Scripts.Canvas
+namespace App
 {
     public class CanvasGameplay : CanvasBase
     {
