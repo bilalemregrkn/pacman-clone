@@ -10,6 +10,7 @@ namespace CMP.Scripts
         public float FrightenedDuration = 8f;
 
         public float AiMovementDuration = 0.25f;
+        public float AiFrightenedMovementDuration = 0.4f;
         public float PacmanMovementDuration = 0.25f;
         public int AiCharacterCount = 3;
         public float[] AiJoinDelays = { 3f, 6f, 9f };

@@ -10,6 +10,7 @@ namespace CMP.Scripts
         JoiningGame,
         Scatter,
         Chase,
+        Frightened,
     }
 
     public class GhostStateMachine : IUpdatable
@@ -96,6 +97,7 @@ namespace CMP.Scripts
         private void SendToSpawn()
         {
             _blackboard.Movement.Teleport(_blackboard.SpawnPosition);
+            _blackboard.Movement.MovementDurationOverride = -1f;
             _joinedGame = false;
             _joinTimer = 0f;
             _display?.ResetColor();
@@ -124,9 +126,25 @@ namespace CMP.Scripts
                 TransitionTo(new ScatterState(_blackboard), GhostStateType.Scatter);
         }
 
-        private void OnFrightenedMode(FrightenedModeSignal _) => _frightened = true;
+        private void OnFrightenedMode(FrightenedModeSignal _)
+        {
+            _frightened = true;
+            if (StateType is GhostStateType.Chase or GhostStateType.Scatter)
+                TransitionTo(new FrightenedState(_blackboard), GhostStateType.Frightened);
+        }
 
-        private void OnFrightenedModeEnded(FrightenedModeEndedSignal _) => _frightened = false;
+        private void OnFrightenedModeEnded(FrightenedModeEndedSignal _)
+        {
+            _frightened = false;
+            if (StateType == GhostStateType.Frightened)
+            {
+                _blackboard.Movement.MovementDurationOverride = -1f;
+                if (_chasing)
+                    TransitionTo(new ChaseState(_blackboard), GhostStateType.Chase);
+                else
+                    TransitionTo(new ScatterState(_blackboard), GhostStateType.Scatter);
+            }
+        }
 
         private void TransitionTo(GhostState next, GhostStateType type)
         {

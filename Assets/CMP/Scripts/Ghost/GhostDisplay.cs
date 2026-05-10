@@ -5,6 +5,9 @@ namespace CMP.Scripts
 {
     public class GhostDisplay : MonoBehaviour
     {
+        public GameObject NormalFace;
+        public GameObject FrightenedFace;
+
         private SpriteRenderer _body;
         private GhostEyes _eyes;
         private Color _baseColor;
@@ -28,6 +31,8 @@ namespace CMP.Scripts
         public void ResetColor()
         {
             _body.color = _baseColor;
+            NormalFace?.SetActive(true);
+            FrightenedFace?.SetActive(false);
         }
 
         public void Cleanup()
@@ -36,10 +41,18 @@ namespace CMP.Scripts
             SignalBus.Instance.Unsubscribe<FrightenedModeEndedSignal>(OnFrightenedEnded);
         }
 
-        private void OnFrightened(FrightenedModeSignal _) =>
+        private void OnFrightened(FrightenedModeSignal _)
+        {
             _body.color = AssetDatabase.Instance.GameSettings.FrightenedColor;
+            NormalFace?.SetActive(false);
+            FrightenedFace?.SetActive(true);
+        }
 
-        private void OnFrightenedEnded(FrightenedModeEndedSignal _) =>
+        private void OnFrightenedEnded(FrightenedModeEndedSignal _)
+        {
             _body.color = _baseColor;
+            NormalFace?.SetActive(true);
+            FrightenedFace?.SetActive(false);
+        }
     }
 }

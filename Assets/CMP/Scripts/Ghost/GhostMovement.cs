@@ -70,10 +70,33 @@ namespace CMP.Scripts
             _isMoving = false;
         }
 
+        private float _movementDurationOverride = -1f;
+        public float MovementDurationOverride
+        {
+            get => _movementDurationOverride;
+            set
+            {
+                if (_isMoving)
+                {
+                    var t = Mathf.Clamp01(_moveTimer / CurrentMovementDuration);
+                    _movementDurationOverride = value;
+                    _moveTimer = t * CurrentMovementDuration;
+                }
+                else
+                {
+                    _movementDurationOverride = value;
+                }
+            }
+        }
+
+        private float CurrentMovementDuration => _movementDurationOverride > 0f
+            ? _movementDurationOverride
+            : AssetDatabase.Instance.GameSettings.AiMovementDuration;
+
         private void AdvanceMovement()
         {
             _moveTimer += Time.deltaTime;
-            var t = Mathf.Clamp01(_moveTimer / AssetDatabase.Instance.GameSettings.AiMovementDuration);
+            var t = Mathf.Clamp01(_moveTimer / CurrentMovementDuration);
             _transform.position = Vector3.Lerp(_moveFrom, _moveTo, t);
 
             if (t >= 1f)
