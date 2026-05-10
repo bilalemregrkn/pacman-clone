@@ -4,21 +4,24 @@ using UnityEngine;
 
 namespace CMP.Scripts
 {
-    public class GhostController : IUpdatable
+    public class GhostStateMachine : IUpdatable
     {
         private readonly GhostBlackboard _blackboard;
+        private readonly GhostDisplay _display;
         private float _joinTimer;
         private bool _joinedGame;
         private bool _stopped;
 
-        public GhostController(GhostMovement movement, GridData gridData, Transform pacmanTransform, int index)
+        public GhostStateMachine(GhostMovement movement, GridData gridData, Transform pacmanTransform, int index, GhostDisplay display = null)
         {
+            _display = display;
             _blackboard = new GhostBlackboard
             {
                 Movement = movement,
                 GridData = gridData,
                 PacmanTransform = pacmanTransform,
                 GhostIndex = index,
+                Settings = AssetDatabase.Instance.GameSettings,
             };
             _blackboard.CurrentState = new InHouseState(_blackboard);
             _blackboard.CurrentState.OnEnter();
@@ -42,7 +45,7 @@ namespace CMP.Scripts
             if (!_joinedGame)
             {
                 _joinTimer += Time.deltaTime;
-                if (_joinTimer >= GameSettings.AiJoinDelays[_blackboard.GhostIndex])
+                if (_joinTimer >= _blackboard.Settings.AiJoinDelays[_blackboard.GhostIndex])
                 {
                     _joinedGame = true;
                     TransitionTo(new JoiningGameState(_blackboard));
@@ -51,6 +54,7 @@ namespace CMP.Scripts
 
             _blackboard.Movement.Tick();
             _blackboard.CurrentState.Update();
+            _display?.UpdateDisplay(_blackboard.Movement.CurrentDirection);
 
             CheckCatchDistance();
         }
@@ -64,7 +68,7 @@ namespace CMP.Scripts
             var pacmanPos = _blackboard.PacmanTransform.position;
             var dist = Vector3.Distance(ghostPos, pacmanPos);
 
-            if (dist <= GameSettings.CatchDistance)
+            if (dist <= _blackboard.Settings.CatchDistance)
                 SignalBus.Instance.Fire(new GameOverSignal());
         }
 

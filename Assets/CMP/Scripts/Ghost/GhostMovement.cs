@@ -73,7 +73,7 @@ namespace CMP.Scripts
         private void AdvanceMovement()
         {
             _moveTimer += Time.deltaTime;
-            var t = Mathf.Clamp01(_moveTimer / GameSettings.AiMovementDuration);
+            var t = Mathf.Clamp01(_moveTimer / AssetDatabase.Instance.GameSettings.AiMovementDuration);
             _transform.position = Vector3.Lerp(_moveFrom, _moveTo, t);
 
             if (t >= 1f)

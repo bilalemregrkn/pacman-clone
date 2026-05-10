@@ -9,5 +9,6 @@ namespace CMP.Scripts.AiStates
         public Transform PacmanTransform;
         public int GhostIndex;
         public GhostState CurrentState;
+        public GameSettings Settings;
     }
 }

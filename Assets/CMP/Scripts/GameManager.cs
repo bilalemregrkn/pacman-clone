@@ -41,7 +41,8 @@ namespace CMP.Scripts
             // (Unity calls Awake immediately on Instantiate, before returning here)
             _pacman = Instantiate(AssetDatabase.Instance.PacmanPrefab);
 
-            for (var i = 0; i < GameSettings.AiCharacterCount; i++)
+            var settings = AssetDatabase.Instance.GameSettings;
+            for (var i = 0; i < settings.AiCharacterCount; i++)
             {
                 var ghost = Instantiate(AssetDatabase.Instance.Ghost);
                 ghost.GhostIndex = i;
@@ -78,7 +79,7 @@ namespace CMP.Scripts
             while (queue.Count > 0)
             {
                 var current = queue.Dequeue();
-                foreach (var dir in GameSettings.DirectionsToCheck)
+                foreach (var dir in GameSettings.DirectionsToCheck) // static — direction list never changes
                 {
                     var next = current + dir.ToVector2Int();
                     if (visited.Contains(next)) continue;
@@ -136,7 +137,7 @@ namespace CMP.Scripts
                 var dist = delta.magnitude;
 
                 // Only check ghosts within a relevant range
-                if (dist > GameSettings.CatchDistance * 6f) continue;
+                if (dist > AssetDatabase.Instance.GameSettings.CatchDistance * 6f) continue;
 
                 // Cast a ray between ghost and pacman checking for walls
                 if (HasLineOfSight(ghostPos, pacmanPos, gridData))
@@ -205,8 +206,8 @@ namespace CMP.Scripts
         {
             var mainCamera = Camera.main;
             var aspectRatio = (float)Screen.width / Screen.height;
-            var halfH = gridData.Height / 2f + GameSettings.CameraPadding;
-            var halfW = gridData.Width / 2f / aspectRatio + GameSettings.CameraPadding;
+            var halfH = gridData.Height / 2f + AssetDatabase.Instance.GameSettings.CameraPadding;
+            var halfW = gridData.Width / 2f / aspectRatio + AssetDatabase.Instance.GameSettings.CameraPadding;
             mainCamera.orthographicSize = Mathf.Max(halfH, halfW);
             mainCamera.transform.position = new Vector3(
                 gridData.Width / 2f - 0.5f,

@@ -65,7 +65,7 @@ namespace CMP.Scripts
 
             // Swap endpoints and mirror the timer so the sprite doesn't jump
             (_moveFrom, _moveTo) = (_moveTo, _moveFrom);
-            _moveTimer = GameSettings.PacmanMovementDuration - _moveTimer;
+            _moveTimer = AssetDatabase.Instance.GameSettings.PacmanMovementDuration - _moveTimer;
             _gridPosition = Vector2Int.RoundToInt(_moveTo);
 
             transform.rotation = _currentDirection.ToQuaternion();
@@ -108,7 +108,7 @@ namespace CMP.Scripts
         private void AdvanceMovement()
         {
             _moveTimer += Time.deltaTime;
-            var t = Mathf.Clamp01(_moveTimer / GameSettings.PacmanMovementDuration);
+            var t = Mathf.Clamp01(_moveTimer / AssetDatabase.Instance.GameSettings.PacmanMovementDuration);
             transform.position = Vector3.Lerp(_moveFrom, _moveTo, t);
 
             if (t >= 1f)

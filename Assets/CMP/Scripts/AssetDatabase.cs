@@ -12,6 +12,7 @@ namespace CMP.Scripts
         public Ghost Ghost = Resources.Load<Ghost>("Ghost");
         public MapVisualSettings MapVisualSettings = Resources.Load<MapVisualSettings>("MapVisualSettings");
         public Bait BaitPrefab = Resources.Load<Bait>("Bait");
+        public GameSettings GameSettings = Resources.Load<GameSettings>("GameSettings");
         
     }
 }

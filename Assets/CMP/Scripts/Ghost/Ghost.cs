@@ -5,22 +5,29 @@ namespace CMP.Scripts
 {
     public class Ghost : MonoBehaviour
     {
-        public GameObject LeftEye;
-        public GameObject RightEye;
-
         [HideInInspector] public int GhostIndex;
 
-        private GhostController _controller;
+        private GhostStateMachine _controller;
 
         private void Start()
         {
+            var settings = AssetDatabase.Instance.GameSettings;
+            var display = GetComponent<GhostDisplay>();
+            if (display != null)
+            {
+                var color = GhostIndex < settings.GhostColors.Length
+                    ? settings.GhostColors[GhostIndex]
+                    : Color.white;
+                display.Init(color);
+            }
+
             var gridData = ServiceLocator.Get<GridData>();
             var pacman = ServiceLocator.Get<Pacman>();
             var spawnCells = gridData.GetCoordsOfCellType(CellType.AiSpawnZone);
 
             var spawnPos = GhostIndex < spawnCells.Count ? spawnCells[GhostIndex] : spawnCells[0];
             var movement = new GhostMovement(transform, gridData, spawnPos);
-            _controller = new GhostController(movement, gridData, pacman.transform, GhostIndex);
+            _controller = new GhostStateMachine(movement, gridData, pacman.transform, GhostIndex, display);
 
             ServiceLocator.Get<UpdateManager>().Register(_controller);
         }
