@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 4400281737324402527}
   - component: {fileID: 8805452136450388178}
-  - component: {fileID: 1466640304014871336}
+  - component: {fileID: 6889285724217660177}
   m_Layer: 0
-  m_Name: Power-Bait
+  m_Name: Bait-Power
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -85,7 +85,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!114 &1466640304014871336
+--- !u!114 &6889285724217660177
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -94,6 +94,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 8612209853364153633}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7d7c2f076c17f41aebee51ff45e59f67, type: 3}
+  m_Script: {fileID: 11500000, guid: af05610c05cee4d598a9d28001aa4d19, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 

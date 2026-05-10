@@ -10,6 +10,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5be8a31baa4ab4a0aad56c2a82dcdb5b, type: 3}
-  m_Name: BrushContainer Fundemental
+  m_Name: BrushContainer Map
   m_EditorClassIdentifier: 
   Brushes: 00000000010000000200000003000000040000000500000008000000

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CMP.Scripts
 {
-    public class Bait : MonoBehaviour
+    public abstract class BaitBase : MonoBehaviour
     {
         public void Collect()
         {

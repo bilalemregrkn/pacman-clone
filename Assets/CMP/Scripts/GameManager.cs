@@ -14,20 +14,22 @@ namespace CMP.Scripts
 
     public class GameManager : MonoBehaviour
     {
+        [SerializeField] private GridData _mapGridData;
+        [SerializeField] private GridData _baitGridData;
+
         private Pacman _pacman;
         private InputManager _inputManager;
         private GameMode _gameMode = GameMode.Scatter;
         private readonly List<Ghost> _ghosts = new();
-        private readonly Dictionary<Vector2Int, Bait> _baits = new();
+        private readonly Dictionary<Vector2Int, BaitBase> _baits = new();
         private int _remainingBaits;
 
         private void Awake()
         {
-            var gridData = AssetDatabase.Instance.GridData;
             _inputManager = Instantiate(AssetDatabase.Instance.InputManagerPrefab);
 
             ServiceLocator.Register<InputManager>(_inputManager);
-            ServiceLocator.Register<GridData>(gridData);
+            ServiceLocator.Register<GridData>(_mapGridData);
 
             SignalBus.Instance.Subscribe<GameOverSignal>(OnGameOver);
             SignalBus.Instance.Subscribe<PacmanMovedSignal>(OnPacmanMoved);
@@ -35,10 +37,6 @@ namespace CMP.Scripts
 
         private void Start()
         {
-            var gridData = AssetDatabase.Instance.GridData;
-
-            // Instantiate Pacman first so it registers with ServiceLocator before ghosts query it
-            // (Unity calls Awake immediately on Instantiate, before returning here)
             _pacman = Instantiate(AssetDatabase.Instance.PacmanPrefab);
 
             var settings = AssetDatabase.Instance.GameSettings;
@@ -49,26 +47,37 @@ namespace CMP.Scripts
                 _ghosts.Add(ghost);
             }
 
-            SpawnBaits(gridData);
-            CreateBackground(gridData);
-            AdjustCamera(gridData);
+            SpawnBaits(_baitGridData);
+
+            CreateBackground(_mapGridData);
+            AdjustCamera(_mapGridData);
         }
 
-        private void SpawnBaits(GridData gridData)
+        private void SpawnBaits(GridData dataGrid)
         {
-            var baitGridData = AssetDatabase.Instance.BaitGridData;
-            if (baitGridData == null) return;
+            if (dataGrid == null) return;
 
-            foreach (var (cell, cellType) in baitGridData.GetAllOfTypes(CellType.Bait, CellType.PowerBait))
+            var allowedBrushes = dataGrid.BrushContainer?.Brushes;
+
+            for (var i = 0; i < dataGrid.Grid.Length; i++)
             {
-                if (!gridData.GetInBounds(cell)) continue;
-                Bait prefab = cellType switch
+                var cellType = dataGrid.Grid[i];
+                if (allowedBrushes != null && !allowedBrushes.Contains(cellType)) continue;
+
+                var y = i / dataGrid.Width;
+                var x = i - y * dataGrid.Width;
+                var cell = new Vector2Int(x, y);
+
+                if (!_mapGridData.GetInBounds(cell)) continue;
+
+                BaitBase prefab = cellType switch
                 {
                     CellType.Bait      => AssetDatabase.Instance.BaitPrefab,
                     CellType.PowerBait => AssetDatabase.Instance.PowerBaitPrefab,
                     _                  => null,
                 };
                 if (prefab == null) continue;
+
                 var bait = Instantiate(prefab, new Vector3(cell.x, cell.y, 0f), Quaternion.identity);
                 _baits[cell] = bait;
             }
@@ -110,20 +119,16 @@ namespace CMP.Scripts
             var pacmanMovement = _pacman.GetComponent<PacmanMovement>();
             if (pacmanMovement == null) return;
 
-            var gridData = AssetDatabase.Instance.GridData;
             bool anyGhostSeenPacman = false;
 
             foreach (var ghost in _ghosts)
             {
                 var ghostPos = ghost.transform.position;
-                var delta = pacmanPos - ghostPos;
-                var dist = delta.magnitude;
+                var dist = (pacmanPos - ghostPos).magnitude;
 
-                // Only check ghosts within a relevant range
                 if (dist > AssetDatabase.Instance.GameSettings.CatchDistance * 6f) continue;
 
-                // Cast a ray between ghost and pacman checking for walls
-                if (HasLineOfSight(ghostPos, pacmanPos, gridData))
+                if (HasLineOfSight(ghostPos, pacmanPos))
                 {
                     anyGhostSeenPacman = true;
                     break;
@@ -142,18 +147,16 @@ namespace CMP.Scripts
             }
         }
 
-        private bool HasLineOfSight(Vector3 from, Vector3 to, GridData gridData)
+        private bool HasLineOfSight(Vector3 from, Vector3 to)
         {
             var delta = to - from;
-            var dist = delta.magnitude;
-            var steps = Mathf.CeilToInt(dist);
+            var steps = Mathf.CeilToInt(delta.magnitude);
 
             for (var i = 1; i < steps; i++)
             {
                 var point = from + delta * (i / (float)steps);
                 var cell = new Vector2Int(Mathf.RoundToInt(point.x), Mathf.RoundToInt(point.y));
-                var cellType = gridData.GetCellAtOrDefault(cell, CellType.Wall);
-                if (cellType == CellType.Wall)
+                if (_mapGridData.GetCellAtOrDefault(cell, CellType.Wall) == CellType.Wall)
                     return false;
             }
 
@@ -165,9 +168,7 @@ namespace CMP.Scripts
             if (_gameMode == GameMode.GameOver) return;
             _gameMode = GameMode.GameOver;
             _pacman.PlayFailAnimation();
-            ServiceLocator.Get<UpdateManager>().Unregister(
-                _pacman.GetComponent<PacmanMovement>()
-            );
+            ServiceLocator.Get<UpdateManager>().Unregister(_pacman.GetComponent<PacmanMovement>());
             foreach (var ghost in _ghosts)
                 ghost.StopController();
         }
@@ -189,9 +190,10 @@ namespace CMP.Scripts
         {
             var mainCamera = Camera.main;
             var aspectRatio = (float)Screen.width / Screen.height;
-            var halfH = gridData.Height / 2f + AssetDatabase.Instance.GameSettings.CameraPadding;
-            var halfW = gridData.Width / 2f / aspectRatio + AssetDatabase.Instance.GameSettings.CameraPadding;
-            mainCamera.orthographicSize = Mathf.Max(halfH, halfW);
+            var padding = AssetDatabase.Instance.GameSettings.CameraPadding;
+            mainCamera.orthographicSize = Mathf.Max(
+                gridData.Height / 2f + padding,
+                gridData.Width / 2f / aspectRatio + padding);
             mainCamera.transform.position = new Vector3(
                 gridData.Width / 2f - 0.5f,
                 gridData.Height / 2f - 0.5f,

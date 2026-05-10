@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fa350ae679ba6477383eabc1748a2198, type: 3}
-  m_Name: GridData Fundemental
+  m_Name: GridData Map
   m_EditorClassIdentifier: 
   Width: 11
   Height: 11
