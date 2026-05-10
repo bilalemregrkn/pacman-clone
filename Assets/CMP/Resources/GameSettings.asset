@@ -16,8 +16,11 @@ MonoBehaviour:
   - {r: 1, g: 0, b: 0, a: 1}
   - {r: 0, g: 1, b: 1, a: 1}
   - {r: 1, g: 0, b: 1, a: 1}
-  AiMovementDuration: 1
-  PacmanMovementDuration: 0.25
+  FrightenedColor: {r: 0.2, g: 0.2, b: 1, a: 1}
+  FrightenedDuration: 8
+  AiMovementDuration: 0.5
+  AiFrightenedMovementDuration: 0.8
+  PacmanMovementDuration: 0.5
   AiCharacterCount: 3
   AiJoinDelays:
   - 3
@@ -25,3 +28,6 @@ MonoBehaviour:
   - 9
   CatchDistance: 0.4
   CameraPadding: 1
+  BaitScore: 10
+  PowerBaitScore: 50
+  GhostEatenScore: 400

@@ -157,6 +157,7 @@ namespace CMP.Scripts
             foreach (var ghost in _ghosts)
                 ghost.StopController();
 
+            ServiceLocator.Get<SFXManager>()?.Play(SFXType.WON);
             var canvas = ServiceLocator.Get<CanvasManager>();
             canvas.Hide<CanvasGameplay>();
             canvas.Show<CanvasWon>();
@@ -245,6 +246,7 @@ namespace CMP.Scripts
             foreach (var ghost in _ghosts)
                 ghost.StopController();
 
+            ServiceLocator.Get<SFXManager>()?.Play(SFXType.FAIL);
             var canvas = ServiceLocator.Get<CanvasManager>();
             canvas.Hide<CanvasGameplay>();
             canvas.Show<CanvasFail>();

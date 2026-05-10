@@ -103,6 +103,7 @@ namespace CMP.Scripts
             _display?.ResetColor();
             TransitionTo(new InHouseState(_blackboard), GhostStateType.InHouse);
             ServiceLocator.Get<ScoreManager>().AddScore(_blackboard.Settings.GhostEatenScore);
+            ServiceLocator.Get<SFXManager>()?.Play(SFXType.GHOST_EATEN);
         }
 
         private void OnJoinedGame()
