@@ -18,6 +18,8 @@ namespace CMP.Scripts
         private InputManager _inputManager;
         private GameMode _gameMode = GameMode.Scatter;
         private readonly List<Ghost> _ghosts = new();
+        private readonly Dictionary<Vector2Int, Bait> _baits = new();
+        private int _remainingBaits;
 
         private void Awake()
         {
@@ -28,6 +30,7 @@ namespace CMP.Scripts
             ServiceLocator.Register<GridData>(gridData);
 
             SignalBus.Instance.Subscribe<GameOverSignal>(OnGameOver);
+            SignalBus.Instance.Subscribe<PacmanMovedSignal>(OnPacmanMoved);
         }
 
         private void Start()
@@ -45,8 +48,70 @@ namespace CMP.Scripts
                 _ghosts.Add(ghost);
             }
 
+            SpawnBaits(gridData);
             CreateBackground(gridData);
             AdjustCamera(gridData);
+        }
+
+        private void SpawnBaits(GridData gridData)
+        {
+            var baitPrefab = AssetDatabase.Instance.BaitPrefab;
+            var reachable = GetPacmanReachableCells(gridData);
+
+            foreach (var cell in reachable)
+            {
+                if (gridData.GetCellAt(cell) != CellType.Empty) continue;
+                var bait = Instantiate(baitPrefab, new Vector3(cell.x, cell.y, 0f), Quaternion.identity);
+                _baits[cell] = bait;
+            }
+
+            _remainingBaits = _baits.Count;
+        }
+
+        private HashSet<Vector2Int> GetPacmanReachableCells(GridData gridData)
+        {
+            var start = gridData.GetCoordsOfCellType(CellType.Pacman)[0];
+            var visited = new HashSet<Vector2Int> { start };
+            var queue = new Queue<Vector2Int>();
+            queue.Enqueue(start);
+
+            while (queue.Count > 0)
+            {
+                var current = queue.Dequeue();
+                foreach (var dir in GameSettings.DirectionsToCheck)
+                {
+                    var next = current + dir.ToVector2Int();
+                    if (visited.Contains(next)) continue;
+                    var cell = gridData.GetCellAtOrDefault(next, CellType.Wall);
+                    if (cell != CellType.Empty && cell != CellType.JoinGameCell) continue;
+                    visited.Add(next);
+                    queue.Enqueue(next);
+                }
+            }
+
+            return visited;
+        }
+
+        private void OnPacmanMoved(PacmanMovedSignal signal)
+        {
+            if (_gameMode == GameMode.GameOver) return;
+            if (!_baits.TryGetValue(signal.GridPosition, out var bait)) return;
+            if (!bait.gameObject.activeSelf) return;
+
+            bait.Collect();
+            _remainingBaits--;
+
+            if (_remainingBaits <= 0)
+                OnGameWon();
+        }
+
+        private void OnGameWon()
+        {
+            _gameMode = GameMode.GameOver;
+            SignalBus.Instance.Fire(new GameWonSignal());
+            ServiceLocator.Get<UpdateManager>().Unregister(_pacman.GetComponent<PacmanMovement>());
+            foreach (var ghost in _ghosts)
+                ghost.StopController();
         }
 
         private void Update()

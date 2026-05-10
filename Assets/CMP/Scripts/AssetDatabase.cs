@@ -11,6 +11,7 @@ namespace CMP.Scripts
         public GridData GridData = Resources.Load<GridData>("GridData");
         public Ghost Ghost = Resources.Load<Ghost>("Ghost");
         public MapVisualSettings MapVisualSettings = Resources.Load<MapVisualSettings>("MapVisualSettings");
+        public Bait BaitPrefab = Resources.Load<Bait>("Bait");
         
     }
 }

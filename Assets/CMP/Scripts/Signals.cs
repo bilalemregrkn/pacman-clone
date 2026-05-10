@@ -13,4 +13,8 @@ namespace CMP.Scripts
     public readonly struct ChaseModeSignal { }
 
     public readonly struct ScatterModeSignal { }
+
+    public readonly struct BaitCollectedSignal { }
+
+    public readonly struct GameWonSignal { }
 }
