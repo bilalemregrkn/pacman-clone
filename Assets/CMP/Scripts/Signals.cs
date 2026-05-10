@@ -32,4 +32,10 @@ namespace CMP.Scripts
     public readonly struct FrightenedModeSignal { }
 
     public readonly struct FrightenedModeEndedSignal { }
+
+    public readonly struct ScoreChangedSignal
+    {
+        public readonly int Score;
+        public ScoreChangedSignal(int score) => Score = score;
+    }
 }

@@ -55,6 +55,8 @@ namespace CMP.Scripts
 
             CreateBackground(_mapGridData);
             AdjustCamera(_mapGridData);
+
+            ServiceLocator.Get<CanvasManager>().Show<CanvasGameplay>();
         }
 
         private void SpawnBaits(GridData dataGrid)
@@ -154,6 +156,10 @@ namespace CMP.Scripts
             ServiceLocator.Get<UpdateManager>().Unregister(_pacman.GetComponent<PacmanMovement>());
             foreach (var ghost in _ghosts)
                 ghost.StopController();
+
+            var canvas = ServiceLocator.Get<CanvasManager>();
+            canvas.Hide<CanvasGameplay>();
+            canvas.Show<CanvasWon>();
         }
 
         private void Update()
@@ -238,6 +244,10 @@ namespace CMP.Scripts
             ServiceLocator.Get<UpdateManager>().Unregister(_pacman.GetComponent<PacmanMovement>());
             foreach (var ghost in _ghosts)
                 ghost.StopController();
+
+            var canvas = ServiceLocator.Get<CanvasManager>();
+            canvas.Hide<CanvasGameplay>();
+            canvas.Show<CanvasFail>();
         }
 
         private void CreateBackground(GridData gridData)

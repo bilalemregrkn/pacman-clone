@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace CMP.Scripts.UI
+namespace App
 {
     [CreateAssetMenu(fileName = "CanvasSettings", menuName = "PacMan/Canvas Settings")]
     public class CanvasSettings : ScriptableObject
     {
-        public List<CanvasBase> Canvases;
+        public List<CanvasBase> Prefabs;
     }
 }

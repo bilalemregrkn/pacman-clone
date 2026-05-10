@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce1a79516d3434371ad467e750aa8b8e, type: 3}
+  m_Name: CanvasSettings
+  m_EditorClassIdentifier: 
+  Prefabs:
+  - {fileID: 8840538452602704908, guid: c00f9acd14cab4ffdace85f46ad2648d, type: 3}
+  - {fileID: 1269467980700967006, guid: 02c25a35ef8ee44b5b424e70f975353d, type: 3}
+  - {fileID: 5704734147985521437, guid: e26100b2cb4e441a3a56d3f051993b1e, type: 3}

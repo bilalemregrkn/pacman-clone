@@ -1,4 +1,4 @@
-namespace CMP.Scripts.UI
+namespace CMP.Scripts.Canvas
 {
     public class CanvasWon : CanvasBase { }
 }

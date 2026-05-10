@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CMP.Scripts.UI
+namespace CMP.Scripts.Canvas
 {
     public abstract class CanvasBase : MonoBehaviour
     {
