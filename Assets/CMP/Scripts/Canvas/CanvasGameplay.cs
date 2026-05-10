@@ -3,7 +3,7 @@ using CMP.Scripts;
 using TMPro;
 using UnityEngine;
 
-namespace App
+namespace  CMP.Canvas
 {
     public class CanvasGameplay : CanvasBase
     {

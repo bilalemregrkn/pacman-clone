@@ -1,4 +1,5 @@
 using System;
+using App;
 using UnityEngine;
 
 namespace CMP.Scripts.AiStates
@@ -13,5 +14,9 @@ namespace CMP.Scripts.AiStates
         public GameSettings Settings;
         public Vector2Int SpawnPosition;
         public Action OnJoinedGame;
+        public ISignalBus SignalBus;
+        public IUpdateManager UpdateManager;
+        public ISFXManager SFXManager;
+        public ScoreManager ScoreManager;
     }
 }

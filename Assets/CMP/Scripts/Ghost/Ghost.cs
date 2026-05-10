@@ -1,4 +1,5 @@
 using App;
+using CMP.Scripts.AiStates;
 using UnityEngine;
 
 namespace CMP.Scripts
@@ -24,11 +25,21 @@ namespace CMP.Scripts
             var spawnCells = gridData.GetCoordsOfCellType(CellType.AiSpawnZone);
             var spawnPos = GhostIndex < spawnCells.Count ? spawnCells[GhostIndex] : spawnCells[0];
 
-            var movement = new GhostMovement(transform, gridData, spawnPos);
-            _controller = new GhostStateMachine(
-                movement, gridData, pacman.transform, GhostIndex, spawnPos,
-                signalBus, updateManager, sfxManager, scoreManager, display);
+            var blackboard = new GhostBlackboard
+            {
+                Movement = new GhostMovement(transform, gridData, spawnPos),
+                GridData = gridData,
+                PacmanTransform = pacman.transform,
+                GhostIndex = GhostIndex,
+                Settings = settings,
+                SpawnPosition = spawnPos,
+                SignalBus = signalBus,
+                UpdateManager = updateManager,
+                SFXManager = sfxManager,
+                ScoreManager = scoreManager,
+            };
 
+            _controller = new GhostStateMachine(blackboard, display);
             updateManager.Register(_controller);
         }
 

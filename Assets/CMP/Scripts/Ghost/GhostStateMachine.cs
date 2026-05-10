@@ -17,10 +17,6 @@ namespace CMP.Scripts
     {
         private readonly GhostBlackboard _blackboard;
         private readonly GhostDisplay _display;
-        private readonly ISignalBus _signalBus;
-        private readonly IUpdateManager _updateManager;
-        private readonly ISFXManager _sfxManager;
-        private readonly ScoreManager _scoreManager;
 
         private float _joinTimer;
         private bool _joinedGame;
@@ -30,50 +26,28 @@ namespace CMP.Scripts
 
         public GhostStateType StateType { get; private set; } = GhostStateType.InHouse;
 
-        public GhostStateMachine(
-            GhostMovement movement,
-            GridData gridData,
-            Transform pacmanTransform,
-            int index,
-            Vector2Int spawnPosition,
-            ISignalBus signalBus,
-            IUpdateManager updateManager,
-            ISFXManager sfxManager,
-            ScoreManager scoreManager,
-            GhostDisplay display = null)
+        public GhostStateMachine(GhostBlackboard blackboard, GhostDisplay display = null)
         {
-            _signalBus = signalBus;
-            _updateManager = updateManager;
-            _sfxManager = sfxManager;
-            _scoreManager = scoreManager;
+            _blackboard = blackboard;
+            _blackboard.OnJoinedGame = OnJoinedGame;
             _display = display;
 
-            _blackboard = new GhostBlackboard
-            {
-                Movement = movement,
-                GridData = gridData,
-                PacmanTransform = pacmanTransform,
-                GhostIndex = index,
-                Settings = AssetDatabase.Instance.GameSettings,
-                SpawnPosition = spawnPosition,
-                OnJoinedGame = OnJoinedGame,
-            };
             TransitionTo(new InHouseState(_blackboard), GhostStateType.InHouse);
 
-            _signalBus.Subscribe<ChaseModeSignal>(OnChaseMode);
-            _signalBus.Subscribe<ScatterModeSignal>(OnScatterMode);
-            _signalBus.Subscribe<FrightenedModeSignal>(OnFrightenedMode);
-            _signalBus.Subscribe<FrightenedModeEndedSignal>(OnFrightenedModeEnded);
+            _blackboard.SignalBus.Subscribe<ChaseModeSignal>(OnChaseMode);
+            _blackboard.SignalBus.Subscribe<ScatterModeSignal>(OnScatterMode);
+            _blackboard.SignalBus.Subscribe<FrightenedModeSignal>(OnFrightenedMode);
+            _blackboard.SignalBus.Subscribe<FrightenedModeEndedSignal>(OnFrightenedModeEnded);
         }
 
         public void Stop()
         {
             _stopped = true;
-            _signalBus.Unsubscribe<ChaseModeSignal>(OnChaseMode);
-            _signalBus.Unsubscribe<ScatterModeSignal>(OnScatterMode);
-            _signalBus.Unsubscribe<FrightenedModeSignal>(OnFrightenedMode);
-            _signalBus.Unsubscribe<FrightenedModeEndedSignal>(OnFrightenedModeEnded);
-            _updateManager.Unregister(this);
+            _blackboard.SignalBus.Unsubscribe<ChaseModeSignal>(OnChaseMode);
+            _blackboard.SignalBus.Unsubscribe<ScatterModeSignal>(OnScatterMode);
+            _blackboard.SignalBus.Unsubscribe<FrightenedModeSignal>(OnFrightenedMode);
+            _blackboard.SignalBus.Unsubscribe<FrightenedModeEndedSignal>(OnFrightenedModeEnded);
+            _blackboard.UpdateManager.Unregister(this);
         }
 
         public void Tick()
@@ -111,7 +85,7 @@ namespace CMP.Scripts
             if (_frightened)
                 SendToSpawn();
             else
-                _signalBus.Fire(new GameOverSignal());
+                _blackboard.SignalBus.Fire(new GameOverSignal());
         }
 
         private void SendToSpawn()
@@ -122,8 +96,8 @@ namespace CMP.Scripts
             _joinTimer = 0f;
             _display?.ResetColor();
             TransitionTo(new InHouseState(_blackboard), GhostStateType.InHouse);
-            _scoreManager.AddScore(_blackboard.Settings.GhostEatenScore);
-            _sfxManager.Play(SFXType.GHOST_EATEN);
+            _blackboard.ScoreManager.AddScore(_blackboard.Settings.GhostEatenScore);
+            _blackboard.SFXManager.Play(SFXType.GHOST_EATEN);
         }
 
         private void OnJoinedGame()
