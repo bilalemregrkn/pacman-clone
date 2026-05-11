@@ -98,6 +98,7 @@ namespace CMP.Scripts
             TransitionTo(new InHouseState(_blackboard), GhostStateType.InHouse);
             _blackboard.ScoreManager.AddScore(_blackboard.Settings.GhostEatenScore);
             _blackboard.SFXManager.Play(SFXType.GHOST_EATEN);
+            _blackboard.SFXManager.PlayLoop(SFXType.EYES_FIRSTLOOP);
         }
 
         private void OnJoinedGame()
@@ -106,27 +107,38 @@ namespace CMP.Scripts
                 TransitionTo(new ChaseState(_blackboard), GhostStateType.Chase);
             else
                 TransitionTo(new ScatterState(_blackboard), GhostStateType.Scatter);
+
+            _blackboard.SFXManager.PlayLoop(SFXType.SIREN0_FIRSTLOOP);
         }
 
         private void OnChaseMode(ChaseModeSignal _)
         {
             _chasing = true;
             if (StateType == GhostStateType.Scatter)
+            {
                 TransitionTo(new ChaseState(_blackboard), GhostStateType.Chase);
+                _blackboard.SFXManager.PlayLoop(SFXType.SIREN0_FIRSTLOOP);
+            }
         }
 
         private void OnScatterMode(ScatterModeSignal _)
         {
             _chasing = false;
             if (StateType == GhostStateType.Chase)
+            {
                 TransitionTo(new ScatterState(_blackboard), GhostStateType.Scatter);
+                _blackboard.SFXManager.PlayLoop(SFXType.SIREN0_FIRSTLOOP);
+            }
         }
 
         private void OnFrightenedMode(FrightenedModeSignal _)
         {
             _frightened = true;
             if (StateType is GhostStateType.Chase or GhostStateType.Scatter)
+            {
                 TransitionTo(new FrightenedState(_blackboard), GhostStateType.Frightened);
+                _blackboard.SFXManager.PlayLoop(SFXType.FRIGHT_FIRSTLOOP);
+            }
         }
 
         private void OnFrightenedModeEnded(FrightenedModeEndedSignal _)
@@ -139,6 +151,7 @@ namespace CMP.Scripts
                     TransitionTo(new ChaseState(_blackboard), GhostStateType.Chase);
                 else
                     TransitionTo(new ScatterState(_blackboard), GhostStateType.Scatter);
+                _blackboard.SFXManager.PlayLoop(SFXType.SIREN0_FIRSTLOOP);
             }
         }
 

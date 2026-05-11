@@ -59,6 +59,7 @@ namespace CMP.Scripts
             AdjustCamera(_mapGridData);
 
             _canvasManager.Show<CanvasGameplay>();
+            _sfxManager.Play(SFXType.START);
         }
 
         private void Update()
@@ -89,6 +90,7 @@ namespace CMP.Scripts
             foreach (var ghost in _ghosts)
                 ghost.StopController();
 
+            _sfxManager.StopLoop();
             _sfxManager.Play(SFXType.WON);
             _canvasManager.Hide<CanvasGameplay>();
             _canvasManager.Show<CanvasWon>();
@@ -103,6 +105,7 @@ namespace CMP.Scripts
             foreach (var ghost in _ghosts)
                 ghost.StopController();
 
+            _sfxManager.StopLoop();
             _sfxManager.Play(SFXType.FAIL);
             _canvasManager.Hide<CanvasGameplay>();
             _canvasManager.Show<CanvasFail>();
