@@ -11,11 +11,59 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 22f5b7f4476d648148a27aa64b4bcb13, type: 3}
   m_Name: SFXSettings
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier:
   Entries:
   - Key: won
-    Clip: {fileID: 8300000, guid: 5fde5a973b0334ca8b818d316a68c92f, type: 3}
+    Clip: {fileID: 8300000, guid: bd9ed4375cf9b4aae91b00da8ff57412, type: 3}
   - Key: fail
-    Clip: {fileID: 8300000, guid: 5a07757327ef84c5797d9fbeb73028e8, type: 3}
+    Clip: {fileID: 8300000, guid: 847ac90d2ae054466bf2b8b250f08b6f, type: 3}
   - Key: powerbait
-    Clip: {fileID: 8300000, guid: 84c33b263897c4da9adb44036b0f23e1, type: 3}
+    Clip: {fileID: 8300000, guid: 344bee56948964b6c899c2bd01d9662a, type: 3}
+  - Key: bait-collect
+    Clip: {fileID: 8300000, guid: 73cc529a6f1244e67b71af27436aa071, type: 3}
+  - Key: bait-collect-alt
+    Clip: {fileID: 8300000, guid: 0aa13f8e879fc44bd868a8ecdd7e750e, type: 3}
+  - Key: ghost-eaten
+    Clip: {fileID: 8300000, guid: 72e9500071ca945158ab5fe8f3590593, type: 3}
+  - Key: start
+    Clip: {fileID: 8300000, guid: 453940a978f494bae9a1078fdc1690f5, type: 3}
+  - Key: credit
+    Clip: {fileID: 8300000, guid: 4d9316ba5d70141f0af66b32c3b89c59, type: 3}
+  - Key: extend
+    Clip: {fileID: 8300000, guid: 9008cb56f1ef441bf83b008b041283c1, type: 3}
+  - Key: intermission
+    Clip: {fileID: 8300000, guid: bd9ed4375cf9b4aae91b00da8ff57412, type: 3}
+  - Key: eat-fruit
+    Clip: {fileID: 8300000, guid: d8816eb91d3854b818fc217445f48ba6, type: 3}
+  - Key: death-0
+    Clip: {fileID: 8300000, guid: f52aa461e961f4da6ae35fafa4e8a2b0, type: 3}
+  - Key: death-1
+    Clip: {fileID: 8300000, guid: 847ac90d2ae054466bf2b8b250f08b6f, type: 3}
+  - Key: fright
+    Clip: {fileID: 8300000, guid: 4304728088bbf4f5d9b6d38cd1de205d, type: 3}
+  - Key: fright-firstloop
+    Clip: {fileID: 8300000, guid: 344bee56948964b6c899c2bd01d9662a, type: 3}
+  - Key: eyes
+    Clip: {fileID: 8300000, guid: 378ff2e03f3524ddbb51b9e8ab5ee2e8, type: 3}
+  - Key: eyes-firstloop
+    Clip: {fileID: 8300000, guid: 228bfe0cc8d3949e48b858174dab0fca, type: 3}
+  - Key: siren0
+    Clip: {fileID: 8300000, guid: 0007fedf2a91042408f55dc399045e2c, type: 3}
+  - Key: siren0-firstloop
+    Clip: {fileID: 8300000, guid: a69e59e7e5872471da3b954795739a61, type: 3}
+  - Key: siren1
+    Clip: {fileID: 8300000, guid: aa1d54ae4d75346a9bba84c87c88b434, type: 3}
+  - Key: siren1-firstloop
+    Clip: {fileID: 8300000, guid: 0f4f60f5ae9a048d4ad4cf21118c4cd4, type: 3}
+  - Key: siren2
+    Clip: {fileID: 8300000, guid: 7a94af9f847f14f84b332b8c659cf414, type: 3}
+  - Key: siren2-firstloop
+    Clip: {fileID: 8300000, guid: 6214ff96d6350469a990c29d90df2797, type: 3}
+  - Key: siren3
+    Clip: {fileID: 8300000, guid: d0f5965301bad4be8bb6c76b1f7a322c, type: 3}
+  - Key: siren3-firstloop
+    Clip: {fileID: 8300000, guid: 6c7bfaf485ef84566b7c59010dc37fc0, type: 3}
+  - Key: siren4
+    Clip: {fileID: 8300000, guid: a3897265ca861482984877e32d9b41cd, type: 3}
+  - Key: siren4-firstloop
+    Clip: {fileID: 8300000, guid: 460dd787adce14113a2c143c254ee24f, type: 3}

@@ -50,7 +50,7 @@ namespace CMP.Scripts
                 _ghosts.Add(ghost);
             }
 
-            _baitManager = new BaitManager(_mapGridData, _signalBus);
+            _baitManager = new BaitManager(_mapGridData, _signalBus, _sfxManager);
             _baitManager.SpawnBaits(_baitGridData);
 
             _ghostModeManager = new GhostModeManager(_mapGridData, _signalBus);

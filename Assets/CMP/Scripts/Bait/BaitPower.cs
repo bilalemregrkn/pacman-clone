@@ -27,7 +27,7 @@ namespace CMP.Scripts
         }
 
         protected override int GetScore() => AssetDatabase.Instance.GameSettings.PowerBaitScore;
-        protected override string GetSFXKey() => SFXType.POWERBAIT;
+        public override string GetSFXKey() => SFXType.POWERBAIT;
 
         protected override void OnCollected()
         {

@@ -6,16 +6,21 @@ namespace CMP.Scripts
 {
     public class BaitManager
     {
+        private static readonly string[] BaitCollectKeys = { SFXType.BAIT_COLLECT, SFXType.BAIT_COLLECT_ALT };
+
         private readonly GridData _mapGridData;
         private readonly ISignalBus _signalBus;
+        private readonly ISFXManager _sfxManager;
         private readonly Dictionary<Vector2Int, BaitBase> _baits = new();
         private readonly Dictionary<Vector2, BaitBase> _midpointBaits = new();
         private int _remainingBaits;
+        private int _baitCollectToggle;
 
-        public BaitManager(GridData mapGridData, ISignalBus signalBus)
+        public BaitManager(GridData mapGridData, ISignalBus signalBus, ISFXManager sfxManager)
         {
             _mapGridData = mapGridData;
             _signalBus = signalBus;
+            _sfxManager = sfxManager;
         }
 
         public void SpawnBaits(GridData baitGridData)
@@ -49,6 +54,15 @@ namespace CMP.Scripts
 
             _remainingBaits = _baits.Count;
             SpawnIntermediateBaits();
+        }
+
+        private string ResolveSFXKey(BaitBase bait)
+        {
+            var key = bait.GetSFXKey();
+            if (key != SFXType.BAIT_COLLECT) return key;
+            var result = BaitCollectKeys[_baitCollectToggle % BaitCollectKeys.Length];
+            _baitCollectToggle++;
+            return result;
         }
 
         private void SpawnIntermediateBaits()
@@ -86,6 +100,7 @@ namespace CMP.Scripts
             if (!_midpointBaits.TryGetValue(midpoint, out var midBait)) return false;
             if (!midBait.gameObject.activeSelf) return false;
 
+            _sfxManager.Play(ResolveSFXKey(midBait));
             midBait.Collect();
             _remainingBaits--;
             return _remainingBaits <= 0;
@@ -96,6 +111,7 @@ namespace CMP.Scripts
             if (!_baits.TryGetValue(signal.GridPosition, out var bait)) return false;
             if (!bait.gameObject.activeSelf) return false;
 
+            _sfxManager.Play(ResolveSFXKey(bait));
             bait.Collect();
             _remainingBaits--;
             return _remainingBaits <= 0;

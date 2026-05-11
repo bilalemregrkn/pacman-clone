@@ -6,7 +6,7 @@ namespace CMP.Scripts
     public abstract class BaitBase : MonoBehaviour
     {
         protected abstract int GetScore();
-        protected virtual string GetSFXKey() => SFXType.BAIT_COLLECT;
+        public virtual string GetSFXKey() => SFXType.BAIT_COLLECT;
 
         public void Collect()
         {
