@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Threading;
 using App;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace CMP.Scripts
@@ -9,7 +11,9 @@ namespace CMP.Scripts
         private readonly GridData _mapGridData;
         private readonly ISignalBus _signalBus;
         private GameMode _gameMode = GameMode.Scatter;
-        private float _frightenedTimer;
+
+        private CancellationTokenSource _frightenedCts;
+        private const float WarningThreshold = 3f;
 
         public GameMode GameMode => _gameMode;
 
@@ -17,33 +21,57 @@ namespace CMP.Scripts
         {
             _mapGridData = mapGridData;
             _signalBus = signalBus;
-
             _signalBus.Subscribe<FrightenedModeSignal>(OnFrightenedMode);
         }
 
         public void Dispose()
         {
             _signalBus.Unsubscribe<FrightenedModeSignal>(OnFrightenedMode);
+            CancelFrightened();
         }
 
-        public void SetGameOver() => _gameMode = GameMode.GameOver;
+        public void SetGameOver()
+        {
+            _gameMode = GameMode.GameOver;
+            CancelFrightened();
+        }
 
         public void Tick(Transform pacmanTransform, IReadOnlyList<Ghost> ghosts)
         {
-            TickFrightenedTimer();
             CheckLineOfSight(pacmanTransform, ghosts);
         }
 
-        private void TickFrightenedTimer()
+        private void OnFrightenedMode(FrightenedModeSignal _)
         {
-            if (_frightenedTimer <= 0f) return;
+            CancelFrightened();
+            _frightenedCts = new CancellationTokenSource();
+            RunFrightenedTimerAsync(
+                AssetDatabase.Instance.GameSettings.FrightenedDuration,
+                _frightenedCts.Token).Forget();
+        }
 
-            _frightenedTimer -= Time.deltaTime;
-            if (_frightenedTimer <= 0f)
+        private async UniTaskVoid RunFrightenedTimerAsync(float duration, CancellationToken ct)
+        {
+            var warningAt = duration - WarningThreshold;
+            if (warningAt > 0f)
             {
-                _frightenedTimer = 0f;
-                _signalBus.Fire(new FrightenedModeEndedSignal());
+                await UniTask.WaitForSeconds(warningAt, cancellationToken: ct);
+                if (ct.IsCancellationRequested) return;
+                _signalBus.Fire(new FrightenedModeWarningSignal());
             }
+
+            await UniTask.WaitForSeconds(Mathf.Min(duration, WarningThreshold), cancellationToken: ct);
+            if (ct.IsCancellationRequested) return;
+
+            _signalBus.Fire(new FrightenedModeEndedSignal());
+        }
+
+        private void CancelFrightened()
+        {
+            if (_frightenedCts == null) return;
+            _frightenedCts.Cancel();
+            _frightenedCts.Dispose();
+            _frightenedCts = null;
         }
 
         private void CheckLineOfSight(Transform pacmanTransform, IReadOnlyList<Ghost> ghosts)
@@ -91,11 +119,6 @@ namespace CMP.Scripts
             }
 
             return true;
-        }
-
-        private void OnFrightenedMode(FrightenedModeSignal _)
-        {
-            _frightenedTimer = AssetDatabase.Instance.GameSettings.FrightenedDuration;
         }
     }
 }

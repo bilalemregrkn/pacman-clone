@@ -1,5 +1,7 @@
+using System.Threading;
 using App;
 using CMP.Scripts.AiStates;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace CMP.Scripts
@@ -18,11 +20,10 @@ namespace CMP.Scripts
         private readonly GhostBlackboard _blackboard;
         private readonly GhostDisplay _display;
 
-        private float _joinTimer;
-        private bool _joinedGame;
         private bool _stopped;
         private bool _frightened;
         private bool _chasing;
+        private CancellationTokenSource _cts;
 
         public GhostStateType StateType { get; private set; } = GhostStateType.InHouse;
 
@@ -38,11 +39,17 @@ namespace CMP.Scripts
             _blackboard.SignalBus.Subscribe<ScatterModeSignal>(OnScatterMode);
             _blackboard.SignalBus.Subscribe<FrightenedModeSignal>(OnFrightenedMode);
             _blackboard.SignalBus.Subscribe<FrightenedModeEndedSignal>(OnFrightenedModeEnded);
+
+            _cts = new CancellationTokenSource();
+            ScheduleJoinAsync(_cts.Token).Forget();
         }
 
         public void Stop()
         {
             _stopped = true;
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = null;
             _blackboard.SignalBus.Unsubscribe<ChaseModeSignal>(OnChaseMode);
             _blackboard.SignalBus.Unsubscribe<ScatterModeSignal>(OnScatterMode);
             _blackboard.SignalBus.Unsubscribe<FrightenedModeSignal>(OnFrightenedMode);
@@ -54,21 +61,19 @@ namespace CMP.Scripts
         {
             if (_stopped) return;
 
-            if (!_joinedGame)
-            {
-                _joinTimer += Time.deltaTime;
-                if (_joinTimer >= _blackboard.Settings.AiJoinDelays[_blackboard.GhostIndex])
-                {
-                    _joinedGame = true;
-                    TransitionTo(new JoiningGameState(_blackboard), GhostStateType.JoiningGame);
-                }
-            }
-
             _blackboard.Movement.Tick();
             _blackboard.CurrentState.Update();
             _display?.UpdateDisplay(_blackboard.Movement.CurrentDirection);
 
             CheckCatchDistance();
+        }
+
+        private async UniTaskVoid ScheduleJoinAsync(CancellationToken ct)
+        {
+            var delay = _blackboard.Settings.AiJoinDelays[_blackboard.GhostIndex];
+            await UniTask.WaitForSeconds(delay, cancellationToken: ct);
+            if (ct.IsCancellationRequested) return;
+            TransitionTo(new JoiningGameState(_blackboard), GhostStateType.JoiningGame);
         }
 
         private void CheckCatchDistance()
@@ -92,9 +97,13 @@ namespace CMP.Scripts
         {
             _blackboard.Movement.Teleport(_blackboard.SpawnPosition);
             _blackboard.Movement.MovementDurationOverride = -1f;
-            _joinedGame = false;
-            _joinTimer = 0f;
             _display?.ResetColor();
+
+            _cts?.Cancel();
+            _cts?.Dispose();
+            _cts = new CancellationTokenSource();
+            ScheduleJoinAsync(_cts.Token).Forget();
+
             TransitionTo(new InHouseState(_blackboard), GhostStateType.InHouse);
             _blackboard.ScoreManager.AddScore(_blackboard.Settings.GhostEatenScore);
             _blackboard.SFXManager.Play(SFXType.GHOST_EATEN);

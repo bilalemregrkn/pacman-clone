@@ -35,6 +35,8 @@ namespace CMP.Scripts
 
     public readonly struct FrightenedModeSignal { }
 
+    public readonly struct FrightenedModeWarningSignal { }
+
     public readonly struct FrightenedModeEndedSignal { }
 
     public readonly struct ScoreChangedSignal

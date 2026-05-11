@@ -1,29 +1,25 @@
 using App;
+using DG.Tweening;
 using UnityEngine;
 
 namespace CMP.Scripts
 {
-    public class BaitPower : BaitBase, IUpdatable
+    public class BaitPower : BaitBase
     {
         [SerializeField] private float _blinkInterval = 0.3f;
 
         private SpriteRenderer _spriteRenderer;
-        private float _timer;
+        private Sequence _blinkSequence;
 
         private void Start()
         {
             _spriteRenderer = GetComponent<SpriteRenderer>();
-            UpdateManager.Instance.Register(this);
-        }
-
-        public void Tick()
-        {
-            _timer += Time.deltaTime;
-            if (_timer >= _blinkInterval)
-            {
-                _timer = 0f;
-                _spriteRenderer.enabled = !_spriteRenderer.enabled;
-            }
+            _blinkSequence = DOTween.Sequence()
+                .AppendCallback(() => _spriteRenderer.enabled = false)
+                .AppendInterval(_blinkInterval)
+                .AppendCallback(() => _spriteRenderer.enabled = true)
+                .AppendInterval(_blinkInterval)
+                .SetLoops(-1);
         }
 
         protected override int GetScore() => AssetDatabase.Instance.GameSettings.PowerBaitScore;
@@ -31,6 +27,7 @@ namespace CMP.Scripts
 
         protected override void OnCollected()
         {
+            _blinkSequence?.Kill();
             SignalBus.Instance.Fire(new FrightenedModeSignal());
         }
     }
