@@ -5,6 +5,9 @@ namespace CMP.Scripts.AiStates
 {
     public class ChaseState : GhostState
     {
+        private static readonly HashSet<CellType> Movable = new()
+            { CellType.Empty, CellType.Pacman, CellType.JoinGameCell };
+
         public ChaseState(GhostBlackboard blackboard) : base(blackboard) { }
 
         public override void OnEnter() { }
@@ -17,7 +20,6 @@ namespace CMP.Scripts.AiStates
             var pacmanPos = Vector2Int.RoundToInt(GhostBlackboard.PacmanTransform.position);
             var opposite = GhostBlackboard.Movement.CurrentDirection.Reverse();
 
-            // Pick the direction that minimises manhattan distance to pacman, no reversals
             Direction best = Direction.None;
             int bestDist = int.MaxValue;
 
@@ -25,8 +27,7 @@ namespace CMP.Scripts.AiStates
             {
                 if (dir == opposite) continue;
                 var target = pos + dir.ToVector2Int();
-                if (!GhostBlackboard.GridData.IsCellMovable(target, new List<CellType>
-                        { CellType.Empty, CellType.Pacman, CellType.JoinGameCell }))
+                if (!GhostBlackboard.GridData.IsCellMovable(target, Movable))
                     continue;
 
                 var dist = Mathf.Abs(target.x - pacmanPos.x) + Mathf.Abs(target.y - pacmanPos.y);

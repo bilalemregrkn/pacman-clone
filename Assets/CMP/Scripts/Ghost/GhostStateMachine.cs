@@ -47,6 +47,8 @@ namespace CMP.Scripts
         public void Stop()
         {
             _stopped = true;
+            _frightened = false;
+            _chasing = false;
             _cts?.Cancel();
             _cts?.Dispose();
             _cts = null;
@@ -112,6 +114,12 @@ namespace CMP.Scripts
 
         private void OnJoinedGame()
         {
+            if (_frightened)
+            {
+                TransitionTo(new FrightenedState(_blackboard), GhostStateType.Frightened);
+                return;
+            }
+
             if (_chasing)
                 TransitionTo(new ChaseState(_blackboard), GhostStateType.Chase);
             else

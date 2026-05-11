@@ -1,12 +1,11 @@
 using App;
-using DG.Tweening;
 using UnityEngine;
 
 namespace CMP.Scripts
 {
     public class PacmanMovement : MonoBehaviour, IUpdatable
     {
-        private static readonly System.Collections.Generic.List<CellType> MovableCells = new()
+        private static readonly System.Collections.Generic.HashSet<CellType> MovableCells = new()
             { CellType.Empty, CellType.Pacman, CellType.JoinGameCell };
 
         private IUpdateManager _updateManager;
@@ -15,12 +14,13 @@ namespace CMP.Scripts
         private GridData _gridData;
 
         private Vector2Int _gridPosition;
-        private Vector2Int _targetPosition;
         private Direction _currentDirection = Direction.None;
         private Direction _bufferedDirection = Direction.None;
 
-        private Tweener _moveTween;
+        private float _moveTimer;
         private bool _isMoving;
+        private Vector3 _moveFrom;
+        private Vector3 _moveTo;
 
         public Vector2Int GridPosition => _gridPosition;
 
@@ -33,7 +33,6 @@ namespace CMP.Scripts
 
             var spawnCoords = _gridData.GetCoordsOfCellType(CellType.Pacman);
             _gridPosition = spawnCoords[0];
-            _targetPosition = _gridPosition;
             transform.position = new Vector3(_gridPosition.x, _gridPosition.y, 0f);
 
             _updateManager.Register(this);
@@ -41,19 +40,19 @@ namespace CMP.Scripts
 
         public void Tick()
         {
-            BufferInput();
-
-            if (_isMoving)
-                TryReverseDirection();
-            else
-                TryStartMovement();
-        }
-
-        private void BufferInput()
-        {
-            var input = _inputManager.ConsumeInput();
+            var input = _inputManager.GetDirection();
             if (input != Direction.None)
                 _bufferedDirection = input;
+
+            if (_isMoving)
+            {
+                TryReverseDirection();
+                AdvanceMovement();
+            }
+            else
+            {
+                TryStartMovement();
+            }
         }
 
         private void TryReverseDirection()
@@ -61,22 +60,14 @@ namespace CMP.Scripts
             if (_bufferedDirection == Direction.None) return;
             if (_bufferedDirection != _currentDirection.Reverse()) return;
 
-            _moveTween?.Kill();
-
             _currentDirection = _bufferedDirection;
             _bufferedDirection = Direction.None;
 
-            // swap logical positions and retween from current world position to previous cell
-            (_gridPosition, _targetPosition) = (_targetPosition, _gridPosition);
+            (_moveFrom, _moveTo) = (_moveTo, _moveFrom);
+            _moveTimer = AssetDatabase.Instance.GameSettings.PacmanMovementDuration - _moveTimer;
+            _gridPosition = Vector2Int.RoundToInt(_moveTo);
 
             transform.rotation = _currentDirection.ToQuaternion();
-            _signalBus.Fire(new PacmanStartedMoveSignal(_targetPosition, _gridPosition));
-
-            var duration = AssetDatabase.Instance.GameSettings.PacmanMovementDuration;
-            _moveTween = transform
-                .DOMove(new Vector3(_gridPosition.x, _gridPosition.y, 0f), duration)
-                .SetEase(Ease.Linear)
-                .OnComplete(OnMoveComplete);
         }
 
         private void TryStartMovement()
@@ -98,27 +89,35 @@ namespace CMP.Scripts
             if (!_gridData.IsCellMovable(target, MovableCells)) return false;
 
             _currentDirection = direction;
-            _targetPosition = target;
-            _isMoving = true;
-
-            transform.rotation = _currentDirection.ToQuaternion();
-            _signalBus.Fire(new PacmanStartedMoveSignal(_gridPosition, target));
-            _gridPosition = target;
-
-            var duration = AssetDatabase.Instance.GameSettings.PacmanMovementDuration;
-            _moveTween = transform
-                .DOMove(new Vector3(target.x, target.y, 0f), duration)
-                .SetEase(Ease.Linear)
-                .OnComplete(OnMoveComplete);
-
+            StartMove(target);
             return true;
         }
 
-        private void OnMoveComplete()
+        private void StartMove(Vector2Int target)
         {
-            _isMoving = false;
-            _signalBus.Fire(new PacmanMovedSignal(_gridPosition));
-            TryStartMovement();
+            var from = _gridPosition;
+            _isMoving = true;
+            _moveTimer = 0f;
+            _moveFrom = transform.position;
+            _moveTo = new Vector3(target.x, target.y, 0f);
+            _gridPosition = target;
+
+            transform.rotation = _currentDirection.ToQuaternion();
+            _signalBus.Fire(new PacmanStartedMoveSignal(from, target));
+        }
+
+        private void AdvanceMovement()
+        {
+            _moveTimer += Time.deltaTime;
+            var t = Mathf.Clamp01(_moveTimer / AssetDatabase.Instance.GameSettings.PacmanMovementDuration);
+            transform.position = Vector3.Lerp(_moveFrom, _moveTo, t);
+
+            if (t >= 1f)
+            {
+                _isMoving = false;
+                _signalBus.Fire(new PacmanMovedSignal(_gridPosition));
+                TryStartMovement();
+            }
         }
     }
 }

@@ -6,7 +6,7 @@ namespace CMP.Scripts.AiStates
 {
     public class ScatterState : GhostState
     {
-        private static readonly List<CellType> Movable = new()
+        private static readonly HashSet<CellType> Movable = new()
             { CellType.Empty, CellType.Pacman, CellType.JoinGameCell };
 
         public ScatterState(GhostBlackboard blackboard) : base(blackboard) { }

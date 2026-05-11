@@ -18,10 +18,7 @@ namespace App
             var type = typeof(T);
 
             if (_canvases.TryGetValue(type, out var existing))
-            {
-                Debug.Log($"[CanvasManager] GetCanvas<{type.Name}>: returning cached instance");
                 return (T)existing;
-            }
 
             if (_settings == null)
             {
@@ -29,14 +26,10 @@ namespace App
                 return null;
             }
 
-            Debug.Log($"[CanvasManager] GetCanvas<{type.Name}>: searching in {_settings.Prefabs.Count} prefabs");
-
             foreach (var prefab in _settings.Prefabs)
             {
-                Debug.Log($"[CanvasManager] checking prefab: {prefab?.name} ({prefab?.GetType().Name})");
                 if (prefab is not T) continue;
                 var instance = Instantiate(prefab, transform);
-                Debug.Log($"[CanvasManager] instantiated: {instance.name}");
                 _canvases[type] = instance;
                 return (T)instance;
             }

@@ -30,5 +30,7 @@ namespace CMP.Scripts
             _blinkSequence?.Kill();
             SignalBus.Instance.Fire(new FrightenedModeSignal());
         }
+
+        private void OnDestroy() => _blinkSequence?.Kill();
     }
 }

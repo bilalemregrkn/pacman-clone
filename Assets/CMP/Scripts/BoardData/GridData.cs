@@ -67,7 +67,7 @@ namespace CMP.Scripts
                 if (Grid[i] == oldType) Grid[i] = newType;
         }
 
-        public bool IsCellMovable(Vector2Int cellCoords, List<CellType> availableCells)
+        public bool IsCellMovable(Vector2Int cellCoords, ICollection<CellType> availableCells)
         {
             return GetInBounds(cellCoords) && availableCells.Contains(GetCellAt(cellCoords));
         }

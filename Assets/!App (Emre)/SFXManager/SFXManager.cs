@@ -13,6 +13,9 @@ namespace App
 
         private void Awake()
         {
+            if (_loopSource == null)
+                _loopSource = gameObject.AddComponent<AudioSource>();
+
             if (_settings != null)
                 foreach (var entry in _settings.Entries)
                     _clips[entry.Key] = entry.Clip;

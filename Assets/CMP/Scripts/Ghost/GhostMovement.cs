@@ -6,10 +6,10 @@ namespace CMP.Scripts
 {
     public class GhostMovement
     {
-        private static readonly List<CellType> DefaultMovable = new()
+        private static readonly HashSet<CellType> DefaultMovable = new()
             { CellType.Empty, CellType.Pacman, CellType.JoinGameCell, CellType.AiSpawnZone };
 
-        private static readonly List<CellType> ExitMovable = new()
+        private static readonly HashSet<CellType> ExitMovable = new()
             { CellType.Empty, CellType.Pacman, CellType.JoinGameCell, CellType.AiSpawnZone, CellType.AiGate };
 
         private readonly GridData _gridData;
@@ -19,12 +19,13 @@ namespace CMP.Scripts
         private Direction _currentDirection = Direction.None;
 
         private Tweener _moveTween;
+        private bool _isMoving;
         private float _movementDurationOverride = -1f;
 
         public Vector2Int GridPosition => _gridPosition;
         public Vector3 WorldPosition => _transform.position;
         public Direction CurrentDirection => _currentDirection;
-        public bool IsMoving => _moveTween != null && _moveTween.IsActive() && _moveTween.IsPlaying();
+        public bool IsMoving => _isMoving;
         public bool ReachedCell { get; private set; }
 
         public GhostMovement(Transform transform, GridData gridData, Vector2Int startPosition)
@@ -38,11 +39,13 @@ namespace CMP.Scripts
         public void Tick()
         {
             ReachedCell = false;
+            if (!_isMoving)
+                ReachedCell = true;
         }
 
         public bool TryMove(Direction direction, bool canUseGate = false)
         {
-            if (IsMoving) return false;
+            if (_isMoving) return false;
             if (direction == Direction.None) return false;
 
             var target = _gridPosition + direction.ToVector2Int();
@@ -51,6 +54,7 @@ namespace CMP.Scripts
 
             _currentDirection = direction;
             _gridPosition = target;
+            _isMoving = true;
 
             var duration = _movementDurationOverride > 0f
                 ? _movementDurationOverride
@@ -59,7 +63,11 @@ namespace CMP.Scripts
             _moveTween = _transform
                 .DOMove(new Vector3(target.x, target.y, 0f), duration)
                 .SetEase(Ease.Linear)
-                .OnComplete(() => ReachedCell = true);
+                .OnComplete(() =>
+                {
+                    _isMoving = false;
+                    ReachedCell = true;
+                });
 
             return true;
         }
@@ -68,6 +76,7 @@ namespace CMP.Scripts
         {
             _moveTween?.Kill();
             _moveTween = null;
+            _isMoving = false;
             _gridPosition = position;
             _transform.position = new Vector3(position.x, position.y, 0f);
             ReachedCell = false;
@@ -79,16 +88,21 @@ namespace CMP.Scripts
             set
             {
                 _movementDurationOverride = value;
-                if (IsMoving)
+                if (_isMoving)
                 {
                     var progress = _moveTween.ElapsedPercentage();
                     _moveTween.Kill();
-                    var remaining = (value > 0f ? value : AssetDatabase.Instance.GameSettings.AiMovementDuration)
-                                    * (1f - progress);
+                    var newDuration = value > 0f
+                        ? value
+                        : AssetDatabase.Instance.GameSettings.AiMovementDuration;
                     _moveTween = _transform
-                        .DOMove(new Vector3(_gridPosition.x, _gridPosition.y, 0f), remaining)
+                        .DOMove(new Vector3(_gridPosition.x, _gridPosition.y, 0f), newDuration * (1f - progress))
                         .SetEase(Ease.Linear)
-                        .OnComplete(() => ReachedCell = true);
+                        .OnComplete(() =>
+                        {
+                            _isMoving = false;
+                            ReachedCell = true;
+                        });
                 }
             }
         }

@@ -12,8 +12,8 @@ namespace App
 
         public void Disappear()
         {
-            OnDisappear();
             gameObject.SetActive(false);
+            OnDisappear();
         }
 
         protected virtual void OnAppear() { }

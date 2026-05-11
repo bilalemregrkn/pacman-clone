@@ -72,6 +72,8 @@ namespace CMP.Scripts
             FrightenedFace?.SetActive(false);
         }
 
+        private void OnDestroy() => StopWarning();
+
         private void StopWarning()
         {
             if (_warningCts == null) return;

@@ -85,6 +85,7 @@ namespace CMP.Scripts
         private void OnGameWon()
         {
             _ghostModeManager.SetGameOver();
+            _ghostModeManager.Dispose();
             _signalBus.Fire(new GameWonSignal());
             _updateManager.Unregister(_pacman.GetComponent<PacmanMovement>());
             foreach (var ghost in _ghosts)
@@ -100,6 +101,7 @@ namespace CMP.Scripts
         {
             if (_ghostModeManager.GameMode == GameMode.GameOver) return;
             _ghostModeManager.SetGameOver();
+            _ghostModeManager.Dispose();
             _pacman.PlayFailAnimation();
             _updateManager.Unregister(_pacman.GetComponent<PacmanMovement>());
             foreach (var ghost in _ghosts)

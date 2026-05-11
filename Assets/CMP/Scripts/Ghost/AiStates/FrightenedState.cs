@@ -5,7 +5,7 @@ namespace CMP.Scripts.AiStates
 {
     public class FrightenedState : GhostState
     {
-        private static readonly List<CellType> Movable = new()
+        private static readonly HashSet<CellType> Movable = new()
             { CellType.Empty, CellType.Pacman, CellType.JoinGameCell };
 
         public FrightenedState(GhostBlackboard blackboard) : base(blackboard) { }
