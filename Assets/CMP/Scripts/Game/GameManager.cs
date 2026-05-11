@@ -30,6 +30,13 @@ namespace CMP.Scripts
         private BaitManager _baitManager;
         private GhostModeManager _ghostModeManager;
 
+        private void OnDestroy()
+        {
+            _signalBus.Unsubscribe<GameOverSignal>(OnGameOver);
+            _signalBus.Unsubscribe<PacmanMovedSignal>(OnPacmanMoved);
+            _signalBus.Unsubscribe<PacmanStartedMoveSignal>(OnPacmanStartedMove);
+        }
+
         private void Start()
         {
             var inputManager = Instantiate(AssetDatabase.Instance.InputManagerPrefab);

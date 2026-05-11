@@ -12,13 +12,16 @@ namespace CMP.Scripts
         private ISignalBus _signalBus;
         private InputManager _inputManager;
         private GridData _gridData;
+        private GameSettings _settings;
 
         private Vector2Int _gridPosition;
+        private Vector2Int _moveFromGrid;
         private Direction _currentDirection = Direction.None;
         private Direction _bufferedDirection = Direction.None;
 
         private float _moveTimer;
         private bool _isMoving;
+        private bool _midpointSignalFired;
         private Vector3 _moveFrom;
         private Vector3 _moveTo;
 
@@ -30,6 +33,7 @@ namespace CMP.Scripts
             _gridData = gridData;
             _updateManager = updateManager;
             _signalBus = signalBus;
+            _settings = AssetDatabase.Instance.GameSettings;
 
             var spawnCoords = _gridData.GetCoordsOfCellType(CellType.Pacman);
             _gridPosition = spawnCoords[0];
@@ -64,8 +68,9 @@ namespace CMP.Scripts
             _bufferedDirection = Direction.None;
 
             (_moveFrom, _moveTo) = (_moveTo, _moveFrom);
-            _moveTimer = AssetDatabase.Instance.GameSettings.PacmanMovementDuration - _moveTimer;
-            _gridPosition = Vector2Int.RoundToInt(_moveTo);
+            (_gridPosition, _moveFromGrid) = (_moveFromGrid, _gridPosition);
+            _moveTimer = _settings.PacmanMovementDuration - _moveTimer;
+            _midpointSignalFired = false;
 
             transform.rotation = _currentDirection.ToQuaternion();
         }
@@ -95,22 +100,29 @@ namespace CMP.Scripts
 
         private void StartMove(Vector2Int target)
         {
-            var from = _gridPosition;
+            _moveFromGrid = _gridPosition;
             _isMoving = true;
             _moveTimer = 0f;
+            _midpointSignalFired = false;
             _moveFrom = transform.position;
             _moveTo = new Vector3(target.x, target.y, 0f);
             _gridPosition = target;
 
             transform.rotation = _currentDirection.ToQuaternion();
-            _signalBus.Fire(new PacmanStartedMoveSignal(from, target));
         }
 
         private void AdvanceMovement()
         {
             _moveTimer += Time.deltaTime;
-            var t = Mathf.Clamp01(_moveTimer / AssetDatabase.Instance.GameSettings.PacmanMovementDuration);
+            var duration = _settings.PacmanMovementDuration;
+            var t = Mathf.Clamp01(_moveTimer / duration);
             transform.position = Vector3.Lerp(_moveFrom, _moveTo, t);
+
+            if (!_midpointSignalFired && t >= 0.5f)
+            {
+                _midpointSignalFired = true;
+                _signalBus.Fire(new PacmanStartedMoveSignal(_moveFromGrid, _gridPosition));
+            }
 
             if (t >= 1f)
             {

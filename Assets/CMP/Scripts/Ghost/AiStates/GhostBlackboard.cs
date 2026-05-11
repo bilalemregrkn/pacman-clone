@@ -10,7 +10,7 @@ namespace CMP.Scripts.AiStates
         public GridData GridData;
         public Transform PacmanTransform;
         public int GhostIndex;
-        public GhostState CurrentState;
+        public GhostState CurrentState { get; internal set; }
         public GameSettings Settings;
         public Vector2Int SpawnPosition;
         public Action OnJoinedGame;

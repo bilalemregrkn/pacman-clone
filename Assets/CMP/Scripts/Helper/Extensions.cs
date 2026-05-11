@@ -21,25 +21,14 @@ namespace CMP.Scripts
             };
         }
 
-        public static Vector2Int ToVector2Int(this Direction cellType)
+        public static Vector2Int ToVector2Int(this Direction direction) => direction switch
         {
-            switch (cellType)
-            {
-                case Direction.None:
-                    return Vector2Int.zero;
-                case Direction.Left:
-                    return Vector2Int.left;
-                case Direction.Right:
-                    return Vector2Int.right;
-                case Direction.Up:
-                    return Vector2Int.up;
-                case Direction.Down:
-                    return Vector2Int.down;
-            }
-
-            Debug.Assert(false);
-            return Vector2Int.zero;
-        }
+            Direction.Left  => Vector2Int.left,
+            Direction.Right => Vector2Int.right,
+            Direction.Up    => Vector2Int.up,
+            Direction.Down  => Vector2Int.down,
+            _               => Vector2Int.zero,
+        };
 
         public static Direction Reverse(this Direction direction)
         {

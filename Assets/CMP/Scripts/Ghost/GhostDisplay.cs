@@ -14,18 +14,22 @@ namespace CMP.Scripts
         private SpriteRenderer _body;
         private GhostEyes _eyes;
         private Color _baseColor;
+        private ISignalBus _signalBus;
+        private GameSettings _settings;
         private CancellationTokenSource _warningCts;
 
-        public void Init(Color baseColor)
+        public void Init(Color baseColor, ISignalBus signalBus)
         {
             _body = GetComponent<SpriteRenderer>();
             _eyes = GetComponentInChildren<GhostEyes>();
             _baseColor = baseColor;
+            _signalBus = signalBus;
+            _settings = AssetDatabase.Instance.GameSettings;
             _body.color = baseColor;
 
-            SignalBus.Instance.Subscribe<FrightenedModeSignal>(OnFrightened);
-            SignalBus.Instance.Subscribe<FrightenedModeWarningSignal>(OnFrightenedWarning);
-            SignalBus.Instance.Subscribe<FrightenedModeEndedSignal>(OnFrightenedEnded);
+            _signalBus.Subscribe<FrightenedModeSignal>(OnFrightened);
+            _signalBus.Subscribe<FrightenedModeWarningSignal>(OnFrightenedWarning);
+            _signalBus.Subscribe<FrightenedModeEndedSignal>(OnFrightenedEnded);
         }
 
         public void UpdateDisplay(Direction currentDirection)
@@ -44,15 +48,15 @@ namespace CMP.Scripts
         public void Cleanup()
         {
             StopWarning();
-            SignalBus.Instance.Unsubscribe<FrightenedModeSignal>(OnFrightened);
-            SignalBus.Instance.Unsubscribe<FrightenedModeWarningSignal>(OnFrightenedWarning);
-            SignalBus.Instance.Unsubscribe<FrightenedModeEndedSignal>(OnFrightenedEnded);
+            _signalBus.Unsubscribe<FrightenedModeSignal>(OnFrightened);
+            _signalBus.Unsubscribe<FrightenedModeWarningSignal>(OnFrightenedWarning);
+            _signalBus.Unsubscribe<FrightenedModeEndedSignal>(OnFrightenedEnded);
         }
 
         private void OnFrightened(FrightenedModeSignal _)
         {
             StopWarning();
-            _body.color = AssetDatabase.Instance.GameSettings.FrightenedColor;
+            _body.color = _settings.FrightenedColor;
             NormalFace?.SetActive(false);
             FrightenedFace?.SetActive(true);
         }
@@ -85,7 +89,7 @@ namespace CMP.Scripts
 
         private async UniTaskVoid BlinkWarningAsync(CancellationToken ct)
         {
-            var frightenedColor = AssetDatabase.Instance.GameSettings.FrightenedColor;
+            var frightenedColor = _settings.FrightenedColor;
             while (!ct.IsCancellationRequested)
             {
                 _body.DOColor(Color.white, 0.1f).SetEase(Ease.Linear);

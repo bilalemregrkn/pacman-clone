@@ -15,6 +15,8 @@ namespace CMP.Scripts
         public int AiCharacterCount = 3;
         public float[] AiJoinDelays = { 3f, 6f, 9f };
         public float CatchDistance = 0.4f;
+        public float CatchViewDistanceMultiplier = 6f;
+        public float FrightenedWarningTime = 3f;
         public float CameraPadding = 1f;
         public int BaitScore = 10;
         public int PowerBaitScore = 50;

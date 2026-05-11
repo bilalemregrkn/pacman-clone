@@ -88,7 +88,7 @@ namespace CMP.Scripts
             set
             {
                 _movementDurationOverride = value;
-                if (_isMoving)
+                if (_isMoving && _moveTween != null)
                 {
                     var progress = _moveTween.ElapsedPercentage();
                     _moveTween.Kill();

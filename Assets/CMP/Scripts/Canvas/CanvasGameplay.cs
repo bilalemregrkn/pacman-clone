@@ -1,23 +1,26 @@
 using App;
 using CMP.Scripts;
+using Reflex.Attributes;
 using TMPro;
 using UnityEngine;
 
-namespace  CMP.Canvas
+namespace CMP.Canvas
 {
     public class CanvasGameplay : CanvasBase
     {
         [SerializeField] private TMP_Text _scoreText;
 
+        [Inject] private ISignalBus _signalBus;
+
         protected override void OnAppear()
         {
-            SignalBus.Instance.Subscribe<ScoreChangedSignal>(OnScoreChanged);
+            _signalBus.Subscribe<ScoreChangedSignal>(OnScoreChanged);
             UpdateScore(0);
         }
 
         protected override void OnDisappear()
         {
-            SignalBus.Instance.Unsubscribe<ScoreChangedSignal>(OnScoreChanged);
+            _signalBus.Unsubscribe<ScoreChangedSignal>(OnScoreChanged);
         }
 
         private void OnScoreChanged(ScoreChangedSignal signal) => UpdateScore(signal.Score);

@@ -19,7 +19,7 @@ namespace CMP.Scripts
                 var color = GhostIndex < settings.GhostColors.Length
                     ? settings.GhostColors[GhostIndex]
                     : Color.white;
-                display.Init(color);
+                display.Init(color, signalBus);
             }
 
             var spawnCells = gridData.GetCoordsOfCellType(CellType.AiSpawnZone);

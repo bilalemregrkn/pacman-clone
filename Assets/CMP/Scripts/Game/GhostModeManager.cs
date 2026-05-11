@@ -13,7 +13,6 @@ namespace CMP.Scripts
         private GameMode _gameMode = GameMode.Scatter;
 
         private CancellationTokenSource _frightenedCts;
-        private const float WarningThreshold = 3f;
 
         public GameMode GameMode => _gameMode;
 
@@ -52,7 +51,8 @@ namespace CMP.Scripts
 
         private async UniTaskVoid RunFrightenedTimerAsync(float duration, CancellationToken ct)
         {
-            var warningAt = duration - WarningThreshold;
+            var warningTime = AssetDatabase.Instance.GameSettings.FrightenedWarningTime;
+            var warningAt = duration - warningTime;
             if (warningAt > 0f)
             {
                 await UniTask.WaitForSeconds(warningAt, cancellationToken: ct);
@@ -60,7 +60,7 @@ namespace CMP.Scripts
                 _signalBus.Fire(new FrightenedModeWarningSignal());
             }
 
-            await UniTask.WaitForSeconds(Mathf.Min(duration, WarningThreshold), cancellationToken: ct);
+            await UniTask.WaitForSeconds(Mathf.Min(duration, warningTime), cancellationToken: ct);
             if (ct.IsCancellationRequested) return;
 
             _signalBus.Fire(new FrightenedModeEndedSignal());
@@ -84,7 +84,8 @@ namespace CMP.Scripts
                 var ghostPos = ghost.transform.position;
                 var dist = (pacmanPos - ghostPos).magnitude;
 
-                if (dist > AssetDatabase.Instance.GameSettings.CatchDistance * 6f) continue;
+                var settings = AssetDatabase.Instance.GameSettings;
+                if (dist > settings.CatchDistance * settings.CatchViewDistanceMultiplier) continue;
 
                 if (HasLineOfSight(ghostPos, pacmanPos))
                 {
@@ -108,12 +109,12 @@ namespace CMP.Scripts
         private bool HasLineOfSight(Vector3 from, Vector3 to)
         {
             var delta = to - from;
-            var steps = Mathf.CeilToInt(delta.magnitude);
+            var steps = Mathf.CeilToInt(delta.magnitude * 2f); // 0.5-unit steps to avoid skipping cells
 
             for (var i = 1; i < steps; i++)
             {
                 var point = from + delta * (i / (float)steps);
-                var cell = new Vector2Int(Mathf.RoundToInt(point.x), Mathf.RoundToInt(point.y));
+                var cell = new Vector2Int(Mathf.FloorToInt(point.x + 0.5f), Mathf.FloorToInt(point.y + 0.5f));
                 if (_mapGridData.GetCellAtOrDefault(cell, CellType.Wall) == CellType.Wall)
                     return false;
             }

@@ -1,17 +1,16 @@
-using App;
 using UnityEngine;
 
 namespace CMP.Scripts
 {
     public abstract class BaitBase : MonoBehaviour
     {
-        protected abstract int GetScore();
-        public virtual string GetSFXKey() => SFXType.BAIT_COLLECT;
+        public abstract int GetScore();
+        public virtual string GetSFXKey() => App.SFXType.BAIT_COLLECT;
+        public virtual bool TriggersFrightened => false;
 
         public void Collect()
         {
             gameObject.SetActive(false);
-            SignalBus.Instance.Fire(new BaitCollectedSignal(GetScore()));
             OnCollected();
         }
 

@@ -60,8 +60,8 @@ namespace CMP.Scripts
         {
             var key = bait.GetSFXKey();
             if (key != SFXType.BAIT_COLLECT) return key;
-            var result = BaitCollectKeys[_baitCollectToggle % BaitCollectKeys.Length];
-            _baitCollectToggle++;
+            var result = BaitCollectKeys[_baitCollectToggle];
+            _baitCollectToggle = (_baitCollectToggle + 1) % BaitCollectKeys.Length;
             return result;
         }
 
@@ -100,9 +100,7 @@ namespace CMP.Scripts
             if (!_midpointBaits.TryGetValue(midpoint, out var midBait)) return false;
             if (!midBait.gameObject.activeSelf) return false;
 
-            _sfxManager.Play(ResolveSFXKey(midBait));
-            midBait.Collect();
-            _remainingBaits--;
+            CollectBait(midBait);
             return _remainingBaits <= 0;
         }
 
@@ -111,10 +109,18 @@ namespace CMP.Scripts
             if (!_baits.TryGetValue(signal.GridPosition, out var bait)) return false;
             if (!bait.gameObject.activeSelf) return false;
 
+            CollectBait(bait);
+            return _remainingBaits <= 0;
+        }
+
+        private void CollectBait(BaitBase bait)
+        {
             _sfxManager.Play(ResolveSFXKey(bait));
+            _signalBus.Fire(new BaitCollectedSignal(bait.GetScore()));
+            if (bait.TriggersFrightened)
+                _signalBus.Fire(new FrightenedModeSignal());
             bait.Collect();
             _remainingBaits--;
-            return _remainingBaits <= 0;
         }
     }
 }

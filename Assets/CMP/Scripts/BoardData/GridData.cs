@@ -37,7 +37,8 @@ namespace CMP.Scripts
                 }
             }
 
-            Debug.Assert(coords.Count != 0);
+            if (coords.Count == 0)
+                throw new System.Exception($"[GridData] No cell of type '{targetType}' found in '{name}'.");
             return coords;
         }
         

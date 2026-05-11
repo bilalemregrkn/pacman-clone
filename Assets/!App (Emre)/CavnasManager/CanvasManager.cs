@@ -1,4 +1,7 @@
 using System.Collections.Generic;
+using Reflex.Attributes;
+using Reflex.Core;
+using Reflex.Injectors;
 using UnityEngine;
 
 namespace App
@@ -6,6 +9,8 @@ namespace App
     public class CanvasManager : MonoBehaviour, ICanvasManager
     {
         [SerializeField] private CanvasSettings _settings;
+
+        [Inject] private Container _container;
 
         private readonly Dictionary<System.Type, CanvasBase> _canvases = new();
 
@@ -30,6 +35,7 @@ namespace App
             {
                 if (prefab is not T) continue;
                 var instance = Instantiate(prefab, transform);
+                GameObjectInjector.InjectRecursive(instance.gameObject, _container);
                 _canvases[type] = instance;
                 return (T)instance;
             }

@@ -22,15 +22,14 @@ namespace CMP.Scripts
                 .SetLoops(-1);
         }
 
-        protected override int GetScore() => AssetDatabase.Instance.GameSettings.PowerBaitScore;
+        public override int GetScore() => AssetDatabase.Instance.GameSettings.PowerBaitScore;
         public override string GetSFXKey() => SFXType.POWERBAIT;
 
-        protected override void OnCollected()
-        {
-            _blinkSequence?.Kill();
-            SignalBus.Instance.Fire(new FrightenedModeSignal());
-        }
+        public override bool TriggersFrightened => true;
 
+        protected override void OnCollected() => _blinkSequence?.Kill();
+
+        private void OnDisable() => _blinkSequence?.Kill();
         private void OnDestroy() => _blinkSequence?.Kill();
     }
 }
